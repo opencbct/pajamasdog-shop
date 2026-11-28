@@ -215,7 +215,7 @@ footer .flogo img{width:100%;height:auto;display:block}
 </div>
 
 <div class="sec" style="padding-top:18px">
-  <div class="hd"><h2>Shop by category</h2></div>
+  <div class="hd"><h2>Explore PajamasDog</h2></div>
   <div class="row catc-row" id="catCards"></div>
 </div>
 
@@ -603,36 +603,64 @@ document.getElementById('heroPhoto')?.addEventListener('change', e => {
   const box = document.getElementById('catCards'); if (!box) return;
   const all = (await (await fetch('products/feed.json')).json()).filter(p => p.src === 'pd' && p.img);
   const has = (p, k) => k === 'cats' ? p.pet === 'cat' : (p.cat === k || (p.tags || []).includes(k));
-  box.innerHTML = CATS.map(([k, label]) => {
+  // 11-28 형님: this row shows the whole app — AI play first, then every shop category, then gallery / partners / help
+  const APP = (href, img, label, sub) => `<a class="catc app" href="${href}" style="background-image:url('${img}')"><b>${label}<small>${sub}</small></b></a>`;
+  const head = APP('show.html', 'img/vid/show_yorkie.jpg?v=s2', 'AI Fashion Show', 'Free · 30 breeds')
+             + APP('card.html', 'img/p/santa_golden.webp', 'Christmas Card', 'Your pet, festive');
+  const tail = APP('gallery.html', 'img/p/puffer_four.webp', 'Gallery', 'Cozy looks')
+             + APP('partners.html', 'img/p/corgis.webp', 'Partner program', 'Earn 15%')
+             + APP('help.html', 'img/p/lying_dog.webp', 'Help & returns', 'Orders · shipping');
+  box.innerHTML = head + CATS.map(([k, label]) => {
     const list = all.filter(p => has(p, k)); if (list.length < 3) return '';
     const pic = (list.find(p => p.id === PIC[k]) || list.sort((a, b) => (b.pop || 0) - (a.pop || 0))[0]).img;
     return `<a class="catc" href="#shop" data-go="${k}" style="background-image:url('${pic}')"><b>${label}<small>${list.length} items</small></b></a>`;
-  }).join('');
-  box.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', () => document.querySelector(`.chip[data-k="${a.dataset.go}"]`)?.click()));
+  }).join('') + tail;
 })();
 // 11-28: e-mail links like /?cat=coat#shop open the shop already filtered
 { const k = new URLSearchParams(location.search).get('cat');
   if (k) addEventListener('load', () => setTimeout(() => { const c = document.querySelector(`.chip[data-k="${CSS.escape(k)}"]`); if (c) { c.click(); document.getElementById('shop')?.scrollIntoView(); } }, 300)); }
-document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', () => document.querySelector(`.chip[data-k="${a.dataset.go}"]`)?.click()));
-// 11-26 형님: product rows glide left as the page scrolls down (and back when scrolling up).
-// A row the shopper touches stops gliding for a few seconds so it never fights a swipe.
+document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a) document.querySelector(`.chip[data-k="${a.dataset.go}"]`)?.click(); });
+// 11-28 형님: every card row keeps sliding slowly to the left on its own, one endless line (no mouse needed).
+// The row's cards are repeated once so the loop has no gap. Touch / hover pauses it; it carries on 3 s later.
 (() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const rows = [...document.querySelectorAll('.row:not(.fun)')];
-  const hold = new WeakMap();
+  const SPEED = 28;                                   // px per second — slow
+  const rows = [...document.querySelectorAll('.row')];
+  const hold = new WeakMap(), pos = new WeakMap();
   rows.forEach(r => { r.classList.add('drift');
-    const stop = () => { hold.set(r, Date.now() + 4000); r.classList.remove('drift'); };
-    ['pointerdown', 'touchstart', 'wheel'].forEach(ev => r.addEventListener(ev, stop, { passive: true })); });
+    const stop = () => hold.set(r, Date.now() + 3000);
+    ['pointerdown', 'touchstart', 'wheel', 'mouseenter'].forEach(ev => r.addEventListener(ev, stop, { passive: true }));
+    r.addEventListener('mousemove', stop, { passive: true }); });
+  const fill = r => {                                 // (re)add copies after the row's own cards load or change
+    const own = [...r.children].filter(k => !k.dataset.loop);
+    if (!own.length) return;
+    const unit = () => { const c = r.querySelector('[data-loop]'); return c ? c.offsetLeft - own[0].offsetLeft : 0; };
+    let n = 0;
+    while ((!r.querySelector('[data-loop]') || r.scrollWidth < unit() + r.clientWidth + 40) && n++ < 8)
+      own.forEach(k => { const c = k.cloneNode(true); c.dataset.loop = 1; c.setAttribute('aria-hidden', 'true'); c.tabIndex = -1;
+        c.querySelectorAll('a,button').forEach(x => x.tabIndex = -1); r.appendChild(c); });
+    if (n) r.querySelectorAll('[data-loop] video').forEach(v => { v.muted = true; v.play?.().catch(() => {}); });
+    r._unit = unit();
+  };
+  let last = performance.now();
+  const step = now => { const dt = Math.min(.1, (now - last) / 1000); last = now;
+    for (const r of rows) {
+      fill(r);
+      const half = r._unit || 0; if (half <= 0) continue;
+      if ((hold.get(r) || 0) > Date.now()) { pos.set(r, r.scrollLeft); continue; }
+      const b = r.getBoundingClientRect(); if (b.bottom < 0 || b.top > innerHeight) continue;
+      let x = (pos.has(r) ? pos.get(r) : r.scrollLeft) + SPEED * dt;
+      if (x >= half) x -= half;                       // the copy is identical, so the jump is invisible
+      pos.set(r, x); r.scrollLeft = x;
+    }
+    requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+})();
+// 11-26 형님: All-products grid — rows sway as the page scrolls (one row left, the next right).
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   let ticking = false;
   const tick = () => { ticking = false;
-    for (const r of rows) {
-      if ((hold.get(r) || 0) > Date.now()) continue;
-      r.classList.add('drift');
-      const b = r.getBoundingClientRect(); if (b.bottom < 0 || b.top > innerHeight) continue;
-      const max = r.scrollWidth - r.clientWidth; if (max <= 0) continue;
-      const p = Math.min(1, Math.max(0, (innerHeight - b.top) / (innerHeight + b.height)));
-      r.scrollLeft = p * max * .7;
-    }
     // 11-26 형님: All-products grid — rows sway, one row left, the next right (max ~30px).
     const g = document.getElementById('grid');
     if (g) { const kids = g.children, cols = getComputedStyle(g).gridTemplateColumns.split(' ').length || 2;
