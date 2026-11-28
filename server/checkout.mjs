@@ -168,6 +168,13 @@ export const handler = async (event) => {
   const raw = event.isBase64Encoded ? Buffer.from(event.body || '', 'base64').toString() : (event.body || '');
   // CORS (preflight + allow-origin) is handled by the Lambda Function URL config, not here.
   try {
+    if (path.endsWith('/hit')) {
+      // 11-28: anonymous visit counter from track.js → one "HIT {...}" log line (no IP, no cookies). tools/traffic_report.py reads them.
+      let d = {}; try { d = JSON.parse(raw.slice(0, 2000)); } catch (e) {}
+      const ok = {}; for (const k of ['e', 'p', 's', 'v', 'w', 'id', 'n']) if (d[k] != null) ok[k] = String(d[k]).replace(/[^\w:.\/\-]/g, '').slice(0, 60);
+      if (ok.e) console.log('HIT ' + JSON.stringify(ok));
+      return { statusCode: 204, body: '' };
+    }
     if (path.endsWith('/checkout')) return await createCheckout(JSON.parse(raw || '{}'));
     if (path.endsWith('/pack')) return await createPack();
     if (path.endsWith('/pack-verify')) return await verifyPack(new URLSearchParams(event.rawQueryString || '').get('s'));
