@@ -114,7 +114,7 @@ h2{font-weight:300;font-size:28px;margin-bottom:16px}
 @media(min-width:768px){.grid{grid-template-columns:repeat(4,1fr);gap:18px}}
 .card{background:#221f2d;border-radius:20px;overflow:hidden;position:relative}
 /* 11-26 형님: product card = file folder; the logo sits on the folder tab */
-#grid .card,.row .card{background:rgba(255,255,255,.12);box-shadow:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);overflow:visible;margin-top:30px;border-top-left-radius:0}
+#grid .card,.row .card{background:rgba(255,255,255,.12);box-shadow:none;overflow:visible;margin-top:30px;border-top-left-radius:0}
 #grid .card>.pw>.tag,.row .card>.pw>.tag{height:30px;display:flex!important;align-items:center;padding:0 16px 0 12px!important;background:rgba(255,255,255,.12)!important;box-shadow:none!important;border-radius:12px 12px 0 0!important}
 #grid .card>.pw>.tag::after,.row .card>.pw>.tag::after{content:"";position:absolute;right:-14px;bottom:0;width:14px;height:14px;background:radial-gradient(circle at 100% 0,transparent 13.5px,rgba(255,255,255,.12) 14px)}
 #grid .card .tag img.plg,.row .card .tag img.plg{height:15px!important;filter:none;opacity:1}
@@ -209,8 +209,7 @@ footer .flogo img{width:100%;height:auto;display:block}
 @media(max-width:600px){.hero header.over .hlogo.bone{width:190px!important}}
 /* 11-29 형님 "투명한 느낌": colour glows behind the shop so the glass cards read as glass */
 #shop,#acc{position:relative;isolation:isolate}
-#shop::before,#acc::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:radial-gradient(45% 32% at 15% 18%,rgba(119,199,227,.45),transparent 70%),radial-gradient(40% 30% at 85% 42%,rgba(255,61,127,.32),transparent 70%),radial-gradient(50% 32% at 30% 78%,rgba(122,43,214,.34),transparent 70%);filter:blur(10px)}
+#shop::before,#acc::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(160deg,rgba(119,199,227,.14),rgba(122,43,214,.14) 55%,rgba(255,61,127,.10))}
 </style>
 <link rel="stylesheet" href="logo-motion.css">
 <script defer src="/track.js?v=1"></script>
