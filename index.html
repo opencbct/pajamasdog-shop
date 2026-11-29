@@ -197,10 +197,10 @@ footer .flogo img{width:100%;height:auto;display:block}
 .dshade{position:fixed;inset:0;z-index:80;background:transparent}
 .dhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.dhead b{font-weight:300;font-size:20px}
 .dx{background:none;border:0;color:#fff;font-size:20px;cursor:pointer;padding:6px}
-.dlist a{display:flex;align-items:center;gap:14px;padding:9px 6px;border-radius:14px;color:#fff;text-decoration:none;font-weight:300;font-size:16px}
+.dlist a{display:block;padding:10px 6px;border-radius:12px;color:#fff;text-decoration:none;font-weight:300;font-size:18px;letter-spacing:.2px}
 .dlist a:hover{background:rgba(119,199,227,.18)}
 .dlist i{width:48px;height:48px;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.4);background:#2a2636 center/cover;flex:0 0 auto}
-.dfoot{border-top:1px solid rgba(255,255,255,.1);margin-top:12px;padding-top:12px;display:grid;gap:10px}.dfoot a{color:#fff;opacity:.75;font-weight:300}
+.dfoot{border-top:1px solid rgba(255,255,255,.18);margin-top:12px;padding-top:12px;display:grid;gap:0}.dfoot a{color:#fff;opacity:.85;font-weight:300;font-size:16px;padding:8px 6px}
 @media(max-width:600px){.burger{margin:0 -8px 0 auto}}
 </style>
 <link rel="stylesheet" href="logo-motion.css">
@@ -503,7 +503,7 @@ document.addEventListener('click', e => { const a = e.target.closest('[data-go]'
 (() => {
   const m = document.getElementById('menu'), sh = document.getElementById('dshade'), b = document.getElementById('burger'); if (!m || !b) return;
   document.getElementById('dlist').innerHTML = [...document.querySelectorAll('.row.shopby > .sb')].map(a =>
-    `<a href="#shop" data-go="${a.dataset.go}"><i style="${a.querySelector('i').getAttribute('style') || ''}"></i>${a.querySelector('span').textContent}</a>`).join('');
+    `<a href="#shop" data-go="${a.dataset.go}">${a.querySelector('span').textContent}</a>`).join('');
   const open = on => { if (on) { m.hidden = sh.hidden = false; requestAnimationFrame(() => m.classList.add('open')); } else { m.classList.remove('open'); sh.hidden = true; setTimeout(() => m.hidden = true, 300); } b.setAttribute('aria-expanded', on); };
   b.onclick = () => open(true); sh.onclick = () => open(false); document.getElementById('menuX').onclick = () => open(false);
   m.addEventListener('click', e => { if (e.target.closest('a')) open(false); });
