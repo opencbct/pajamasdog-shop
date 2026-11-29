@@ -20,6 +20,8 @@
 .sum div{display:flex;justify-content:space-between;gap:12px;padding:5px 0}.sum small{opacity:.6;font-size:12px;display:block;margin-top:-2px}
 .sum .tot{border-top:1px solid rgba(255,255,255,.12);margin-top:8px;padding-top:10px;font-size:20px}
 .empty{opacity:.7;padding:30px 0}
+.brk{grid-column:2 / 4;display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:12px;font-weight:300;opacity:.75;margin-top:6px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.12)}
+.brk span:nth-last-child(-n+2){opacity:1;font-weight:400}
 .cbtn{color:#77c7e3;font-size:12px;text-decoration:none}
 </style>
 <link rel="stylesheet" href="logo-motion.css">
@@ -48,24 +50,31 @@
     const bag = bagGet();
     if(!bag.length){ list.innerHTML = '<p class="empty">Your bag is empty. <a href="/#shop" style="text-decoration:underline">Keep shopping</a></p>'; sum.innerHTML = ''; return; }
     const rows = await Promise.all(bag.map(async (l, i) => ({ l, i, p: await getProduct(l.id) })));
-    let sub = 0;
+    // 11-29 형님: each line + the summary show item / custom / shipping / tax / subtotal separately.
+    // CUSTOM_FEE stays 0 until name printing really ships (Printify); then set it and the server must charge the same.
+    const CUSTOM_FEE = 0, SHIP = 0, TAX = 0;
+    let sub = 0, cust = 0;
     list.innerHTML = rows.map(({l, i, p}) => {
       if(!p) return '';
       const price = priceSync(P, p, l.c, l.size) ?? p.price; sub += price;
+      const cf = l.custom ? CUSTOM_FEE : 0; cust += cf;
+      const money = v => v ? '$' + v.toFixed(2) : '$0.00';
       const color = (p.colors||[])[l.c] || '';
       return `<div class="ln"><a href="product.html?id=${encodeURIComponent(p.id)}">${p.img?`<img src="${p.img}" alt="">`:'<img alt="">'}</a>
         <div><b>${p.name}</b><small>${[color, l.size].filter(Boolean).join(' · ')}</small>
         ${l.custom ? `<small style="opacity:.9;color:#77c7e3">✏️ Name: <b style="display:inline">${String(l.custom.name).replace(/[<>&"]/g,'')}</b> · preview only — name printing opens soon</small>` : ''}<br>
         <a class="cbtn" href="name.html?id=${encodeURIComponent(p.id)}&line=${i}">${l.custom ? '✏️ Edit name' : '✏️ Custom name'}</a> · <button data-del="${i}">Remove</button></div>
-        <div class="pr">$${price.toFixed(2)}</div></div>`;
+        <div class="pr">$${(price + cf).toFixed(2)}</div>
+        <div class="brk"><span>Item</span><span>${money(price)}</span><span>Custom name</span><span>${l.custom ? (cf ? money(cf) : 'free preview') : '—'}</span><span>Shipping</span><span>Free</span><span>Tax</span><span>$0.00</span><span>Subtotal</span><span>${money(price + cf + SHIP + TAX)}</span></div></div>`;
     }).join('');
     sum.innerHTML = `<div class="sum">
       <div><span>Items (${bag.length})</span><span>$${sub.toFixed(2)}</span></div>
+      <div><span>Custom names<small>${cust ? '' : 'preview only — name printing opens soon'}</small></span><span>$${cust.toFixed(2)}</span></div>
       <div><span>Shipping<small>US 7–12 days · Canada 7–15 days · tracking by e-mail</small></span><span>Free</span></div>
       <div><span>Sales tax</span><span>$0.00</span></div>
       <div><span>Discount<small>WELCOME10 or partner code — enter it on the next page</small></span><span>at checkout</span></div>
-      <div class="tot"><span>Total</span><span>$${sub.toFixed(2)}</span></div>
-    </div><div style="display:grid;gap:10px;margin-top:14px"><button class="btn" id="pay">Checkout · $${sub.toFixed(2)}</button><a class="btn ghost" href="/#shop">Keep shopping</a></div>
+      <div class="tot"><span>Subtotal</span><span>$${(sub + cust + SHIP + TAX).toFixed(2)}</span></div>
+    </div><div style="display:grid;gap:10px;margin-top:14px"><button class="btn" id="pay">Checkout · $${(sub + cust + SHIP + TAX).toFixed(2)}</button><a class="btn ghost" href="/#shop">Keep shopping</a></div>
     <p style="font-size:12px;opacity:.55;margin-top:10px">Secure payment by Stripe. All sales final — <a href="returns.html" style="text-decoration:underline">Shipping &amp; Returns</a>.</p>`;
     document.getElementById('pay').onclick = () => payDirect(bagGet());
   };
