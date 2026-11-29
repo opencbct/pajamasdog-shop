@@ -167,6 +167,8 @@ const PD_REF = (() => {
   } catch(e){ return ''; }
 })();
 if(PD_REF) document.addEventListener('DOMContentLoaded', () => {
+  const line = document.getElementById('cline');   // 11-29: home shows it as the one line under the logo
+  if(line){ line.innerHTML = `🐾 Partner code <b>${PD_REF}</b>: 10% off is added at checkout · Free shipping US &amp; Canada`; return; }
   const b = document.createElement('div');
   b.style.cssText = 'background:#ff3d7f;color:#fff;text-align:center;font:300 13px/1.3 inherit;padding:4px 12px';
   b.textContent = `🐾 Partner code ${PD_REF}: 10% off is added at checkout`;

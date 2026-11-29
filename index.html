@@ -175,20 +175,29 @@ footer .flogo img{width:100%;height:auto;display:block}
 @keyframes ledmove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(max-width:600px){.led{height:44px}.led .li{font-size:18px;padding:0 12px}}
 @media(prefers-reduced-motion:reduce){.led-track{animation:none}}
+/* 11-29 형님: photo fills the whole top; logo sits on it with wide margins; coupon = one line under the logo */
+.hero{max-width:none!important;width:100%!important;margin:0!important;border-radius:0!important}
+.hero img,.hero video.bg{height:92vh;max-height:860px;min-height:560px}
+.hero header.over{position:absolute;top:0;left:0;right:0;z-index:5;max-width:none;margin:0;align-items:flex-start;padding:36px 48px 60px;background:linear-gradient(rgba(12,10,18,.62),rgba(12,10,18,.25) 60%,transparent)}
+.hero header.over .hlogo{height:60px!important;width:auto!important;min-height:0!important;max-height:none!important;object-fit:contain;display:block}
+.hero header.over nav{padding-top:14px}.hero header.over nav a{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.cline{margin-top:12px;font-size:14px;font-weight:300;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:92vw}
+.cline b{font-weight:600;color:#ffd3e2}
+@media(max-width:600px){.hero header.over{padding:22px 20px 40px}.hero header.over .hlogo{height:44px!important}.cline{font-size:12px;margin-top:8px}}
 </style>
 <link rel="stylesheet" href="logo-motion.css">
 <script defer src="/track.js?v=1"></script>
 </head>
 <body>
-<header>
-  <a href="/" aria-label="PajamasDog home"><img class="hlogo" src="img/logo2/logo3.png?v=6" alt="PajamasDog"></a>
-  <nav><a href="#shop">Pajamas</a><a href="#acc">Accessories</a><a href="gallery.html">Gallery</a></nav>
-</header>
-
 <div class="hero">
   <video class="bg" src="img/hero_winter.mp4" poster="img/hero_winter.webp" autoplay muted loop playsinline preload="auto" aria-label="French bulldog in a winter sweater by the Christmas tree"></video>
   <div class="sparkle" id="sparkle" aria-hidden="true"></div>
   <div class="snow" id="snow" aria-hidden="true"></div>
+  <header class="over">
+    <div class="brand"><a href="/" aria-label="PajamasDog home"><img class="hlogo" src="img/logo2/logo3.png?v=6" alt="PajamasDog"></a>
+      <div class="cline" id="cline">🎁 <b>WELCOME10</b> · 10% off first order · Free shipping US &amp; CA</div></div>
+    <nav><a href="#shop">Pajamas</a><a href="#acc">Accessories</a><a href="gallery.html">Gallery</a></nav>
+  </header>
   <div class="txt">
     <span class="kicker">✨ Free AI fashion show</span>
     <h1>Your pet's breed<br>on <b>our runway</b>.</h1>
@@ -282,7 +291,7 @@ footer .flogo img{width:100%;height:auto;display:block}
 
 <footer><a href="/" class="flogo" aria-label="PajamasDog home"><img src="img/logo2/logo3.png?v=6" alt="" aria-hidden="true"></a>🐾 Pet creators: <a href="partners.html" style="text-decoration:underline">earn 15% as a PajamasDog partner</a><br><br>Sold and shipped by PajamasDog. <a href="returns.html" style="text-decoration:underline">Shipping &amp; Returns</a> · <a href="privacy.html" style="text-decoration:underline">Privacy</a><br><br>© 2026 PajamasDog<br><small style="opacity:.6">As an Amazon Associate we earn from qualifying purchases. Some links to partner shops are affiliate links.</small></footer>
 
-<script src="shop.js?v=11"></script>
+<script src="shop.js?v=12"></script>
 <script src="welcome.js?v=2"></script>
 <script>
 // ---- Product source -------------------------------------------------------
