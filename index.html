@@ -222,7 +222,7 @@ footer .flogo img{width:100%;height:auto;display:block}
   <div class="sparkle" id="sparkle" aria-hidden="true"></div>
   <div class="snow" id="snow" aria-hidden="true"></div>
   <header class="over">
-    <div class="brand"><a href="/" aria-label="PajamasDog home"><img class="hlogo bone" src="img/logo2/bone.webp?v=2" alt="PajamasDog"></a></div>
+    <div class="brand"><a href="/" aria-label="PajamasDog home"><img class="hlogo bone" src="img/logo2/bone.webp?v=3" alt="PajamasDog"></a></div>
     <button class="burger" id="burger" aria-label="Menu" aria-controls="menu" aria-expanded="false"><span></span><span></span><span></span></button>
   </header>
   <div class="txt">
@@ -313,9 +313,9 @@ footer .flogo img{width:100%;height:auto;display:block}
 
 
 
-<footer><a href="/" class="flogo" aria-label="PajamasDog home"><img src="img/logo2/bone.webp?v=2" alt="" aria-hidden="true"></a>🐾 Pet creators: <a href="partners.html" style="text-decoration:underline">earn 15% as a PajamasDog partner</a><br><br>Sold and shipped by PajamasDog. <a href="returns.html" style="text-decoration:underline">Shipping &amp; Returns</a> · <a href="privacy.html" style="text-decoration:underline">Privacy</a><br><br>© 2026 PajamasDog<br><small style="opacity:.6">As an Amazon Associate we earn from qualifying purchases. Some links to partner shops are affiliate links.</small></footer>
+<footer><a href="/" class="flogo" aria-label="PajamasDog home"><img src="img/logo2/bone.webp?v=3" alt="" aria-hidden="true"></a>🐾 Pet creators: <a href="partners.html" style="text-decoration:underline">earn 15% as a PajamasDog partner</a><br><br>Sold and shipped by PajamasDog. <a href="returns.html" style="text-decoration:underline">Shipping &amp; Returns</a> · <a href="privacy.html" style="text-decoration:underline">Privacy</a><br><br>© 2026 PajamasDog<br><small style="opacity:.6">As an Amazon Associate we earn from qualifying purchases. Some links to partner shops are affiliate links.</small></footer>
 
-<script src="shop.js?v=14"></script>
+<script src="shop.js?v=15"></script>
 <script src="welcome.js?v=2"></script>
 <script>
 // ---- Product source -------------------------------------------------------
@@ -325,7 +325,7 @@ footer .flogo img{width:100%;height:auto;display:block}
 // ---- Infinite scroll --------------------------------------------------------
 const grid = document.getElementById('grid'), more = document.getElementById('more');
 let cat='all', page=0, busy=false, done=false, run=0;
-const card = p => `<a class="card" href="product.html?id=${encodeURIComponent(p.id)}"><span class="pw"><span class="tag">${p.src==='pd' ? '<img class="plg" src="img/logo2/tab3.png?v=7" alt="PajamasDog">' : shopBadge(p.src||"sample", p.id, p.badge)}</span>${p.img?`<img src="${p.img}" alt="${p.name}" loading="lazy">`:`<div class="ph" style="--c:${p.color||'#f3c6d6'}"><span>🐾</span></div>`}</span><div class="cap"><b>${p.name}</b><span>${p.note||''}</span>${p.price?`<em class="pr">$${p.price.toFixed(2)}</em>`:''}${p.pop>=100?`<i class="hot">🔥 In ${p.pop.toLocaleString('en-US')} shops</i>`:''}</div></a>`;
+const card = p => `<a class="card" href="product.html?id=${encodeURIComponent(p.id)}"><span class="pw"><span class="tag">${p.src==='pd' ? '<img class="plg" src="img/logo2/tab3.png?v=8" alt="PajamasDog">' : shopBadge(p.src||"sample", p.id, p.badge)}</span>${p.img?`<img src="${p.img}" alt="${p.name}" loading="lazy">`:`<div class="ph" style="--c:${p.color||'#f3c6d6'}"><span>🐾</span></div>`}</span><div class="cap"><b>${p.name}</b><span>${p.note||''}</span>${p.price?`<em class="pr">$${p.price.toFixed(2)}</em>`:''}${p.pop>=100?`<i class="hot">🔥 In ${p.pop.toLocaleString('en-US')} shops</i>`:''}</div></a>`;
 async function loadNext(){
   if(busy||done) return; busy=true; const my=run;
   more.textContent='Loading more…';
