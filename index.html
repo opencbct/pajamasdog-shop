@@ -210,6 +210,15 @@ footer .flogo img{width:100%;height:auto;display:block}
 /* 11-29 형님 "투명한 느낌": colour glows behind the shop so the glass cards read as glass */
 #shop,#acc{position:relative;isolation:isolate}
 #shop::before,#acc::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(160deg,rgba(119,199,227,.14),rgba(122,43,214,.14) 55%,rgba(255,61,127,.10))}
+/* 11-29 형님 "커스텀 기능을 강조해": big custom band with the real AI embroidery sample */
+.cband{margin:18px 16px 8px;border-radius:26px;overflow:hidden;background:rgba(255,255,255,.06);border:1px solid rgba(119,199,227,.35)}
+.cband>img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover}
+.cband .ct{padding:18px 18px 20px}
+.cband .k{display:inline-block;font-size:12px;letter-spacing:1px;padding:5px 12px;border-radius:999px;background:rgba(119,199,227,.9);color:#10202a;font-weight:400}
+.cband h2{font-weight:300;font-size:clamp(30px,6vw,46px);line-height:1.05;margin:10px 0 8px;color:#fff}.cband h2 b{font-weight:600;color:#77c7e3}
+.cband p{font-weight:300;font-size:15px;opacity:.9;margin:0 0 14px;color:#fff}
+.cband .cacts{display:grid;gap:10px}
+@media(min-width:900px){.cband{max-width:1200px;margin:24px auto 8px;display:grid;grid-template-columns:1fr 1fr;align-items:center}.cband .ct{padding:36px}.cband .cacts{display:flex}}
 </style>
 <link rel="stylesheet" href="logo-motion.css">
 <script defer src="/track.js?v=1"></script>
@@ -262,7 +271,17 @@ footer .flogo img{width:100%;height:auto;display:block}
 })();
 </script>
 <div class="sec" id="shopby" style="padding-top:14px">
-  <div class="row shopby"><a class="sb" href="#shop" data-go="dogs"><i style="background-image:url('img/p/pajama_bichon.webp?v=2')"></i><span>Dogs</span></a><a class="sb" href="#shop" data-go="cats"><i style="background-image:url('img/p/cat_white.webp')"></i><span>Cats</span></a><a class="sb" href="#shop" data-go="luxury"><i style="background-image:url('img/p/tophat.webp')"></i><span>Luxury</span></a><a class="sb" href="#shop" data-go="trend"><i style="background-image:url('img/cj/cj-75807232.webp')"></i><span>Trending</span></a><a class="sb" href="#shop" data-go="glove"><i style="background-image:url('img/cj/cj-CA087DF3.webp')"></i><span>Gloves & boots</span></a><a class="sb" href="#shop" data-go="bowl"><i style="background-image:url('img/p/paw_bowls.webp')"></i><span>Bowls</span></a><a class="sb" href="#shop" data-go="leash"><i style="background-image:url('img/p/leash_jack.webp')"></i><span>Leashes</span></a><a class="sb" href="#shop" data-go="custom"><i style="background-image:url('img/p/custom_print.webp')"></i><span>Custom</span></a></div>
+  <div class="row shopby"><a class="sb" href="#shop" data-go="dogs"><i style="background-image:url('img/p/pajama_bichon.webp?v=2')"></i><span>Dogs</span></a><a class="sb" href="#shop" data-go="cats"><i style="background-image:url('img/p/cat_white.webp')"></i><span>Cats</span></a><a class="sb" href="#shop" data-go="luxury"><i style="background-image:url('img/p/tophat.webp')"></i><span>Luxury</span></a><a class="sb" href="#shop" data-go="trend"><i style="background-image:url('img/cj/cj-75807232.webp')"></i><span>Trending</span></a><a class="sb" href="#shop" data-go="glove"><i style="background-image:url('img/cj/cj-CA087DF3.webp')"></i><span>Gloves & boots</span></a><a class="sb" href="#shop" data-go="bowl"><i style="background-image:url('img/p/paw_bowls.webp')"></i><span>Bowls</span></a><a class="sb" href="#shop" data-go="leash"><i style="background-image:url('img/p/leash_jack.webp')"></i><span>Leashes</span></a><a class="sb" href="#custom"><i style="background-image:url('img/p/custom_box.webp')"></i><span>Custom</span></a></div>
+</div>
+
+<div class="cband" id="custom">
+  <img src="img/p/custom_hero.webp" alt="Corgi in a hat with the name Cola embroidered by AI" loading="lazy">
+  <div class="ct">
+    <span class="k">✨ NEW · CUSTOM NAME</span>
+    <h2>Their name,<br><b>made into it.</b></h2>
+    <p>Pick any item, type your pet's name, see it right away. After you order, our AI puts the name onto the real product — like Cola's hat — and we make it.</p>
+    <div class="cacts"><a class="btn" href="name.html">Try a name</a><a class="btn ghost" href="/?cat=custom#shop">Shop custom items</a></div>
+  </div>
 </div>
 
 <div class="sec" id="fun">
@@ -508,7 +527,7 @@ document.addEventListener('click', e => { const a = e.target.closest('[data-go]'
 (() => {
   const m = document.getElementById('menu'), sh = document.getElementById('dshade'), b = document.getElementById('burger'); if (!m || !b) return;
   document.getElementById('dlist').innerHTML = [...document.querySelectorAll('.row.shopby > .sb')].map(a =>
-    `<a href="#shop" data-go="${a.dataset.go}">${a.querySelector('span').textContent}</a>`).join('');
+    `<a href="${a.getAttribute('href')}"${a.dataset.go ? ` data-go="${a.dataset.go}"` : ''}>${a.querySelector('span').textContent}</a>`).join('');
   const open = on => { if (on) { m.hidden = sh.hidden = false; requestAnimationFrame(() => m.classList.add('open')); } else { m.classList.remove('open'); sh.hidden = true; setTimeout(() => m.hidden = true, 300); } b.setAttribute('aria-expanded', on); };
   b.onclick = () => open(true); sh.onclick = () => open(false); document.getElementById('menuX').onclick = () => open(false);
   m.addEventListener('click', e => { if (e.target.closest('a')) open(false); });
