@@ -168,7 +168,7 @@ const PD_REF = (() => {
 })();
 if(PD_REF) document.addEventListener('DOMContentLoaded', () => {
   const b = document.createElement('div');
-  b.style.cssText = 'background:#ff3d7f;color:#fff;text-align:center;font:400 14px/1.4 inherit;padding:7px 12px';
+  b.style.cssText = 'background:#ff3d7f;color:#fff;text-align:center;font:300 13px/1.3 inherit;padding:4px 12px';
   b.textContent = `🐾 Partner code ${PD_REF}: 10% off is added at checkout`;
   document.body.prepend(b);
 });
