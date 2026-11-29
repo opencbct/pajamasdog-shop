@@ -50,13 +50,19 @@ const canShip = p => (SOURCES[p.src||'sample']||{regions:[]}).regions.includes(R
 let FEED = null;
 // 형님 11-25: no jumping out to other shops — show only items people can buy right here (Buy now, Stripe).
 const OFFSITE = new Set(['amazon']);
+const LUX_MIN = 40, TREND_MAX = 20;
 async function getProducts(cat, page){
-  FEED = FEED || fetch('products/feed.json',{cache:'no-store'}).then(r=>r.json()).then(a=>a.filter((p,i) => !blocked(p) && !BROKEN.has(p.id) && canShip(p) && !OFFSITE.has(p.src) && a.findIndex(q => q.id===p.id)===i));
-  let list = (await FEED).filter(p => cat==='all' || p.cat===cat || (p.tags||[]).includes(cat) || (cat==='cats' && p.pet==='cat') || (cat==='dogs' && p.pet!=='cat' && (p.cat==='pajamas'||p.cat==='matching')));
+  // 11-29: Amazon "shelf" cards (kinds we don't sell ourselves) are allowed; single Amazon items still stay off.
+  FEED = FEED || fetch('products/feed.json',{cache:'no-store'}).then(r=>r.json()).then(a=>a.filter((p,i) => !blocked(p) && !BROKEN.has(p.id) && (canShip(p) || p.shelf) && (!OFFSITE.has(p.src) || p.shelf) && a.findIndex(q => q.id===p.id)===i));
+  // 11-29 형님 home boxes: luxury = the pricey group, trend = the low-price group
+  const inCat = p => cat==='all' || p.cat===cat || (p.tags||[]).includes(cat) || (cat==='cats' && p.pet==='cat') || (cat==='dogs' && p.pet!=='cat' && (p.cat==='pajamas'||p.cat==='matching'))
+    || (cat==='luxury' && p.src==='pd' && p.price>=LUX_MIN) || (cat==='trend' && p.src==='pd' && p.price<=TREND_MAX)
+    || (cat==='glove' && (p.tags||[]).includes('socks'));
+  let list = (await FEED).filter(inCat);
   if(DEMO && list.length){ const out=[]; for(let i=0;i<PAGE_SIZE;i++){ const p=list[(page*PAGE_SIZE+i)%list.length]; out.push({...p,id:p.id+'-'+page+'-'+i}); } return page<20?out:[]; }
   // 형님 11-25: our own items (Buy now, no leaving the site) always first; partner/Amazon items go to the back.
   // 11-25: "most popular first": our picks (pd-*) first, then what most shops carry.
-  const rank = p => /^pd-/.test(p.id) ? 1e9 : (p.cat==='pajamas' ? 1e6 : 0) + (p.pop || 0);   // clothes before gear
+  const rank = cat==='luxury' ? p => p.price : p => /^pd-/.test(p.id) ? 1e9 : (p.cat==='pajamas' ? 1e6 : 0) + (p.pop || 0);   // clothes before gear; luxury = priciest first
   list = list.filter(p => p.src==='pd').sort((a,b) => rank(b) - rank(a)).concat(list.filter(p => p.src!=='pd'));
   return list.slice(page*PAGE_SIZE, (page+1)*PAGE_SIZE);
 }
