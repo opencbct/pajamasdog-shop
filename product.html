@@ -90,7 +90,24 @@
       </div>
     </div>`;
   // 11-29 형님: saved name → the big photo shows the item with the name on it
-  if (NAMED && p.img && !tried) namedPreview(p.img, NAMED, 900).then(cv => { const im = main.querySelector('.pic img'); if (cv && im) { cv.style.cssText = 'width:100%;aspect-ratio:1/1;display:block'; im.replaceWith(cv); } });
+  // 11-29 형님 "ai로": the name made INTO the product by AI (pajamasdog-ai, mode:name). Cached per item+name in this tab.
+  if (NAMED && p.img && !tried) {
+    const ck = 'pd:nameai:' + p.id + ':' + NAMED.name + ':' + NAMED.font + ':' + NAMED.color;
+    const show = src => { const box = main.querySelector('.pic'); const old = box.querySelector('img,canvas'); const im = new Image(); im.src = src; im.alt = p.name + ' with ' + NAMED.name;
+      im.style.cssText = 'width:100%;aspect-ratio:1/1;object-fit:cover;display:block'; old ? old.replaceWith(im) : box.prepend(im); };
+    let cached = null; try { cached = sessionStorage.getItem(ck); } catch (e) {}
+    if (cached) show(cached);
+    else {
+      const box = main.querySelector('.pic');
+      box.insertAdjacentHTML('beforeend', '<div id="aiwait" style="position:absolute;left:12px;right:12px;bottom:12px;padding:10px 14px;border-radius:14px;background:rgba(21,19,28,.75);font-weight:300;font-size:14px">✨ AI is putting “' + String(NAMED.name).replace(/[<>&"]/g, '') + '” on this item…</div>');
+      fetch(TRYON_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'name', product: p.id, name: NAMED.name, font: NAMED.font, color: NAMED.color }) })
+        .then(r => r.json()).then(j => { document.getElementById('aiwait')?.remove();
+          if (j.image) { const src = `data:${j.mime || 'image/png'};base64,${j.image}`; try { sessionStorage.setItem(ck, src); } catch (e) {} show(src); }
+          else { namedPreview(p.img, NAMED, 900).then(cv => { const im = main.querySelector('.pic img'); if (cv && im) { cv.style.cssText = 'width:100%;aspect-ratio:1/1;display:block'; im.replaceWith(cv); } });
+                 box.insertAdjacentHTML('beforeend', `<div style="position:absolute;left:12px;right:12px;bottom:12px;padding:8px 12px;border-radius:12px;background:rgba(21,19,28,.75);font-size:12px;font-weight:300">${(j.error || 'AI preview unavailable').replace(/[<>&]/g, '')}</div>`); } })
+        .catch(() => document.getElementById('aiwait')?.remove());
+    }
+  }
   // Item -> color -> size: sizes shown are the ones in stock for the chosen color.
   const colorIdx = () => +(main.querySelector('.cols .on')?.dataset.c || 0);
   let size = q.get('size') || '';

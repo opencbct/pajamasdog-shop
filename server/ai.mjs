@@ -52,6 +52,9 @@ export const handler = async (event) => {
   if (event.requestContext?.http?.method !== 'POST') return json(405, { error: 'POST only' });
   const ip = event.requestContext?.http?.sourceIp || 'x';
   let req; try { req = JSON.parse(event.isBase64Encoded ? Buffer.from(event.body, 'base64').toString() : event.body); } catch { return json(400, { error: 'Bad request' }); }
+  // 11-29 형님 "ai로 하고, 비용은 커스텀 비용에 함께 청구": the pet's name put ON the real product by AI.
+  // Not a pack picture: a few per visitor per day, the cost is covered by the custom-name fee at checkout.
+  if (req.mode === 'name') return nameOnItem(req, ip);
   // Paid picture pack (30 for $2.99) skips the free daily limit, up to its 30 pictures.
   const n = Array.isArray(req.items) ? 1 : 1;
   // 형님 11-25: no free AI — every picture is paid for by the user (30 for $2.99). The platform never pays for users.
@@ -151,6 +154,60 @@ async function fullLook(req, photo){
       return json(200, { image: Buffer.from(await img.arrayBuffer()).toString('base64'), mime, code, items: items.map(p => p.id) });
     }
     if (t.status === 'FAILED') { console.log('runway look failed', JSON.stringify(t).slice(0, 400)); return json(502, { error: 'AI could not make this one. Try another photo.' }); }
+  }
+  return json(504, { error: 'AI took too long. Try again.' });
+}
+
+// ---- 11-29: AI name on the item ------------------------------------------------------------
+const NAME_PER_IP = 3, NAME_PER_DAY = Number(process.env.NAME_AI_DAILY_CAP || 60);   // per warm Lambda; ~$0.04 each
+const nameHits = new Map(); let nameDay = '', nameCount = 0;
+const LETTER = { script: 'flowing cursive script lettering', bold: 'bold rounded sans-serif lettering', classic: 'elegant classic serif lettering' };
+const COLOR = { '#ffffff': 'white', '#77c7e3': 'sky blue', '#ff5c93': 'pink', '#2b2a33': 'charcoal black', '#c9a227': 'gold', '#3d6b4a': 'forest green' };
+const HOW = [  // where and how a name goes on each kind of item
+  [/tag/i, 'laser-engraved in the center of the metal pet tag'],
+  [/collar|leash/i, 'printed along the collar strap'],
+  [/bowl|feeder/i, 'printed on the front side of the bowl'],
+  [/bandana|scarf/i, 'embroidered on the front of the bandana'],
+  [/hat|cap|beanie|hood/i, 'embroidered on the front of the hat, above the face'],
+  [/pajama|onesie|jumpsuit|hoodie|sweater|coat|robe|shirt|dress|vest|clothes|costume|set/i, 'embroidered on the back of the garment, centered, like a name patch'],
+];
+const howOf = n => (HOW.find(([re]) => re.test(n)) || [null, 'printed on the front of the product'])[1];
+
+async function nameOnItem(req, ip) {
+  const day = new Date().toISOString().slice(0, 10);
+  if (day !== nameDay) { nameDay = day; nameCount = 0; }
+  const mine = (nameHits.get(ip) || []).filter(t => Date.now() - t < 86_400_000);
+  if (mine.length >= NAME_PER_IP) return json(429, { error: 'That’s today’s AI previews — your name is still saved for this item.' });
+  if (nameCount >= NAME_PER_DAY) return json(429, { error: 'AI previews are busy today. Your name is still saved.' });
+  const name = String(req.name || '').replace(/[^\p{L}\p{N} .'&-]/gu, '').trim().slice(0, 12);
+  if (!name) return json(400, { error: 'Type a name first.' });
+  const p = await product(String(req.product || ''));
+  if (!p || !p.img || p.src !== 'pd') return json(400, { error: 'Unknown product' });
+  mine.push(Date.now()); nameHits.set(ip, mine); nameCount++;
+
+  const pr = await fetch(/^https?:/.test(p.img) ? p.img : `${SITE}/${p.img.replace(/^\//, '').split('?')[0]}`);
+  if (!pr.ok) return json(502, { error: 'Product photo missing' });
+  const ptype = (pr.headers.get('content-type') || 'image/webp').split(';')[0];
+  const item = `data:${ptype};base64,${Buffer.from(await pr.arrayBuffer()).toString('base64')}`;
+  const code = `N-${day.replace(/-/g, '')}-${crypto.randomBytes(3).toString('hex')}`;
+  const promptText =
+    `Edit the photo @item: add the name "${name}" ${howOf(p.name)} of the ${p.name}, in ${COLOR[req.color] || 'white'} ${LETTER[req.font] || LETTER.script}. ` +
+    `The name must follow the fabric or surface: its folds, curve, texture, light and shadow, as if it was really made into the product. ` +
+    `Spell it exactly "${name}". Keep everything else exactly the same as @item: same product, same pet, same pose, same background, same framing. No other text, no logos.`;
+  const start = await fetch(`${RW}/text_to_image`, { method: 'POST', headers: RW_HEAD(), body: JSON.stringify({
+    model: MODEL, ratio: '1024:1024', promptText, outputCount: 1, referenceImages: [{ uri: item, tag: 'item' }] }) });
+  const st = await start.json();
+  if (!start.ok || !st.id) { console.log('runway name start', start.status, JSON.stringify(st).slice(0, 400)); return json(502, { error: 'AI is busy. Try again.' }); }
+  for (let i = 0; i < 40; i++) {
+    await sleep(2000);
+    const t = await (await fetch(`${RW}/tasks/${st.id}`, { headers: RW_HEAD() })).json();
+    if (t.status === 'SUCCEEDED') {
+      const img = await fetch(t.output[0]);
+      const mime = (img.headers.get('content-type') || 'image/png').split(';')[0];
+      console.log('name ok', code, p.id, name.length);
+      return json(200, { code, mime, image: Buffer.from(await img.arrayBuffer()).toString('base64') });
+    }
+    if (t.status === 'FAILED' || t.status === 'CANCELLED') { console.log('runway name failed', JSON.stringify(t).slice(0, 300)); return json(502, { error: 'AI could not make this one. Try again.' }); }
   }
   return json(504, { error: 'AI took too long. Try again.' });
 }
