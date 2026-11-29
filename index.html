@@ -102,7 +102,9 @@ header nav{display:flex;gap:28px;font-size:16px;font-weight:300}
 @keyframes pump{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 section{max-width:1200px;margin:0 auto;padding:36px 16px}
 h2{font-weight:300;font-size:28px;margin-bottom:16px}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 18px;padding:2px 16px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}.chips .chip{flex:0 0 auto;scroll-snap-align:start;white-space:nowrap}
+@media(min-width:900px){.chips{flex-wrap:wrap;overflow:visible;margin:0 0 18px;padding:0}}
 .chip{padding:8px 16px;border-radius:999px;background:#26222f;font-size:15px;cursor:pointer;border:0;font-family:inherit;font-weight:300;color:#f3f1f8}
 .chip.on{background:#fff;color:#15131c}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
@@ -263,11 +265,6 @@ footer .flogo img{width:100%;height:auto;display:block}
     <a class="fun-c live vid" href="show.html" style="--c1:#ff3d7f;--c2:#7a2bd6"><video src="img/vid/show_yorkie.mp4?v=s2" poster="img/vid/show_yorkie.jpg?v=s2" autoplay muted loop playsinline preload="metadata"></video><b>AI fashion show</b><span>30 breeds on our runway</span><i>Play</i></a>
     <a class="fun-c live pic" href="card.html" style="--c1:#b3122e;--c2:#1f5a3a;--bg:url(img/p/santa_golden.webp)"><b>Christmas card</b><span>Your pet, festive, in seconds</span><i>Play</i></a>
   </div>
-</div>
-
-<div class="sec" style="padding-top:18px">
-  <div class="hd"><h2>Explore PajamasDog</h2></div>
-  <div class="row catc-row" id="catCards"></div>
 </div>
 
 <div class="sec" id="looks">
@@ -431,7 +428,8 @@ document.getElementById('heroPhoto')?.addEventListener('change', e => {
 // 11-28: e-mail links like /?cat=coat#shop open the shop already filtered
 { const k = new URLSearchParams(location.search).get('cat');
   if (k) addEventListener('load', () => setTimeout(() => { const c = document.querySelector(`.chip[data-k="${CSS.escape(k)}"]`); if (c) { c.click(); document.getElementById('shop')?.scrollIntoView(); } }, 300)); }
-document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a) document.querySelector(`.chip[data-k="${a.dataset.go}"]`)?.click(); });
+document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a) document.querySelector(`.chip[data-k="${a.dataset.go}"]`)?.click();
+  const c = e.target.closest('.chip'); if (c) setTimeout(() => c.scrollIntoView({inline: 'center', block: 'nearest', behavior: 'smooth'}), 50); });
 // 11-28 형님: every card row keeps sliding slowly to the left on its own, one endless line (no mouse needed).
 // The row's cards are repeated once so the loop has no gap. Touch / hover pauses it; it carries on 3 s later.
 (() => {
