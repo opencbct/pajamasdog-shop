@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Name it — PajamasDog</title>
-<meta name="description" content="Pick a tag, collar, bowl, bandana or pajama and see your pet's name on it — free, instantly.">
+<meta name="description" content="Pick a real PajamasDog item and see your pet's name on it — free, instantly.">
 <link rel="icon" href="/favicon.ico?v=6" sizes="48x48">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=4">
 <meta name="theme-color" content="#15131c">
@@ -29,6 +29,10 @@ canvas{width:100%;display:block}
 input[type=text]{width:100%;padding:14px 16px;border-radius:14px;border:0;background:var(--chip);color:var(--txt);font:inherit;font-size:18px;font-weight:300}
 .acts{display:grid;gap:10px;margin-top:18px}
 .note{font-size:12px;opacity:.5;margin-top:10px;font-weight:300}
+.thumbs{gap:10px}.th{flex:0 0 76px;height:76px;border-radius:16px;border:2px solid transparent;background:#2a2636 center/cover;cursor:pointer;padding:0}
+.th.on{border-color:#77c7e3;box-shadow:0 0 0 2px rgba(119,199,227,.35)}
+.sl{display:grid;grid-template-columns:1fr 1fr;gap:14px}.sl input{width:100%;accent-color:#77c7e3}
+canvas{cursor:grab}
 </style>
 <script defer src="/track.js?v=1"></script>
 </head>
@@ -39,108 +43,99 @@ input[type=text]{width:100%;padding:14px 16px;border-radius:14px;border:0;backgr
 </header>
 <main>
   <h1>🏷️ Name <b>it</b></h1>
-  <p class="lead">Pick an item, type your pet's name, see it right away.</p>
+  <p class="lead">Pick a real item, type your pet's name, drag it where you like.</p>
   <div class="stage"><canvas id="cv" width="1080" height="1080"></canvas></div>
+  <p class="note" style="margin-top:6px">Drag the name to move it.</p>
 
-  <div class="lbl">Item</div>
-  <div class="row" id="items"></div>
   <div class="lbl">Pet's name</div>
   <input type="text" id="name" maxlength="12" value="Mochi" autocomplete="off">
+  <div class="lbl">Item</div>
+  <div class="row" id="cats"></div>
+  <div class="row thumbs" id="thumbs" style="margin-top:10px"></div>
   <div class="lbl">Lettering</div>
   <div class="row" id="fonts"></div>
   <div class="lbl">Colour</div>
   <div class="row" id="colors"></div>
+  <div class="lbl">Size · Tilt</div>
+  <div class="sl"><input type="range" id="size" min="40" max="260" value="120"><input type="range" id="tilt" min="-30" max="30" value="0"></div>
 
   <div class="acts">
     <button class="btn" id="save">Save &amp; share</button>
-    <a class="btn ghost" href="/?cat=custom#shop">Shop custom name items</a>
+    <a class="btn ghost" id="see" href="/#shop">See this item</a>
   </div>
-  <p class="note">A playful preview drawn on your phone — the real item can look a little different. Nothing is uploaded.</p>
+  <p class="note">A playful preview on our real product photo — made on your phone, nothing uploaded. Name printing on orders is coming soon.</p>
 </main>
 <footer><a href="/" class="flogo" aria-label="PajamasDog home"><img src="img/logo2/logo3.png?v=6" alt="" aria-hidden="true"></a>© 2026 PajamasDog</footer>
 <script>
-(() => {
+(async () => {
   const cv = document.getElementById('cv'), x = cv.getContext('2d'), W = 1080;
-  const ITEMS = [['tag','Name tag'],['collar','Collar'],['bowl','Bowl'],['bandana','Bandana'],['pajama','Pajama']];
-  const FONTS = [['script','Script','Pacifico'],['bold','Bold','Nunito'],['classic','Classic','Playfair Display']];
-  const COLORS = [['#77c7e3','sky'],['#ff5c93','pink'],['#2b2a33','charcoal'],['#c9a227','gold'],['#ffffff','white'],['#3d6b4a','green']];
-  const st = { item: 'tag', font: 'script', color: '#77c7e3' };
+  const FONTS = [['script','Script','Pacifico',400],['bold','Bold','Nunito',800],['classic','Classic','Playfair Display',700]];
+  const COLORS = [['#ffffff','white'],['#77c7e3','sky'],['#ff5c93','pink'],['#2b2a33','charcoal'],['#c9a227','gold'],['#3d6b4a','green']];
+  // our own items with local photos (same-origin, so the picture can be saved)
+  const feed = (await (await fetch('products/feed.json')).json()).filter(p => p.src === 'pd' && p.img);
+  const all = feed.filter(p => /^img\//.test(p.img));   // browsing list: local photos only
+  const has = (p, ...t) => t.some(k => (p.tags || []).includes(k) || p.cat === k);
+  const CATS = [['pj','Pajamas', p => has(p,'pajamas','set','jumpsuit')], ['top','Tops & hoodies', p => has(p,'tops','hoodie','sweater','coat')],
+                ['dress','Dresses', p => has(p,'dress')], ['acc','Hats, ties & scarves', p => has(p,'hat','tie','scarf','necklace','bowl','harness','socks','glasses')],
+                ['cos','Costumes', p => has(p,'costume')]];
   const q = new URLSearchParams(location.search);
-  if (ITEMS.some(i => i[0] === q.get('item'))) st.item = q.get('item');
-  const nameEl = document.getElementById('name');
-  const chips = (box, list, key, dot) => { const el = document.getElementById(box);
+  const st = { font: 'script', color: '#ffffff', cat: 'pj', item: feed.find(p => p.id === q.get('id')) || null, x: 540, y: 600, img: null };
+  if (st.item) { st.cat = (CATS.find(c => c[2](st.item)) || CATS[0])[0]; st.fixed = true; pick(st.item); }
+  const nameEl = document.getElementById('name'), sizeEl = document.getElementById('size'), tiltEl = document.getElementById('tilt');
+  // 11-29 형님: from the bag — "Custom" on a bag line lands here with that item; Save puts the name back on the line
+  const LINE = q.has('line') ? +q.get('line') : -1;
+  const bagRead = () => { try { return JSON.parse(localStorage.getItem('pd:bag') || '[]'); } catch (e) { return []; } };
+  const saved = LINE >= 0 ? (bagRead()[LINE] || {}).custom : null;
+  if (saved) { nameEl.value = saved.name; st.font = saved.font || st.font; st.color = saved.color || st.color; st.x = saved.x ?? st.x; st.y = saved.y ?? st.y; sizeEl.value = saved.size || sizeEl.value; tiltEl.value = saved.tilt || 0; }
+
+  const chips = (box, list, key, dot, after) => { const el = document.getElementById(box);
     el.innerHTML = list.map(([v, l]) => dot ? `<button class="opt dot" data-v="${v}" aria-label="${l}" style="background:${v}"></button>` : `<button class="opt" data-v="${v}">${l}</button>`).join('');
     const mark = () => el.querySelectorAll('.opt').forEach(b => b.classList.toggle('on', b.dataset.v === st[key]));
-    el.onclick = e => { const b = e.target.closest('.opt'); if (!b) return; st[key] = b.dataset.v; mark(); draw(); }; mark(); };
-  chips('items', ITEMS, 'item'); chips('fonts', FONTS, 'font'); chips('colors', COLORS, 'color', true);
-  nameEl.oninput = draw;
+    el.onclick = e => { const b = e.target.closest('.opt'); if (!b) return; st[key] = b.dataset.v; mark(); (after || draw)(); }; mark(); };
+  const thumbs = () => { const list = all.filter((CATS.find(c => c[0] === st.cat) || CATS[0])[2]).slice(0, 40);
+    if (!st.item || (!list.includes(st.item) && !st.fixed)) pick(list[0]); st.fixed = false;
+    document.getElementById('thumbs').innerHTML = list.map(p => `<button class="th${p === st.item ? ' on' : ''}" data-id="${p.id}" aria-label="${p.name}" style="background-image:url('${p.img}')"></button>`).join(''); };
+  document.getElementById('thumbs').onclick = e => { const b = e.target.closest('.th'); if (!b) return; pick(all.find(p => p.id === b.dataset.id)); thumbs(); };
+  function pick(p) { if (!p) return; st.item = p; const im = new Image(); if (!/^img\//.test(p.img)) im.crossOrigin = 'anonymous';
+    im.onload = () => { st.img = im; draw(); }; im.onerror = () => { if (im.crossOrigin) { im.crossOrigin = null; st.tainted = true; im.src = p.img + (p.img.includes('?') ? '&' : '?') + 'x=1'; } }; st.tainted = false; im.src = p.img;
+    document.getElementById('see').href = 'product.html?id=' + encodeURIComponent(p.id); }
+  chips('cats', CATS.map(c => [c[0], c[1]]), 'cat', false, thumbs); chips('fonts', FONTS, 'font'); chips('colors', COLORS, 'color', true);
+  [nameEl, sizeEl, tiltEl].forEach(el => el.oninput = draw);
 
-  const fontOf = px => { const f = FONTS.find(f => f[0] === st.font); return `${st.font === 'bold' ? 800 : st.font === 'classic' ? 700 : 400} ${px}px "${f[2]}"`; };
-  const fitPx = (txt, max, start) => { let px = start; x.font = fontOf(px); while (x.measureText(txt).width > max && px > 20) { px -= 4; x.font = fontOf(px); } return px; };
-  const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); const c = [n >> 16, n >> 8 & 255, n & 255].map(v => Math.max(0, Math.min(255, Math.round(v * k)))); return `rgb(${c})`; };
-  const bg = (a, b) => { const g = x.createLinearGradient(0, 0, 0, W); g.addColorStop(0, a); g.addColorStop(1, b); x.fillStyle = g; x.fillRect(0, 0, W, W); };
-  const soft = (cx, cy, rx, ry) => { x.save(); x.filter = 'blur(28px)'; x.fillStyle = 'rgba(0,0,0,.28)'; x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, 7); x.fill(); x.restore(); };
-  // text along an arc (collar, bowl)
-  function arcText(t, cx, cy, r, px, fill, stroke) {
-    x.font = fontOf(px); const total = x.measureText(t).width; let a = -total / r / 2;
-    for (const ch of t) { const w = x.measureText(ch).width; x.save(); x.translate(cx, cy); x.rotate(a + w / r / 2); x.translate(0, -r);
-      if (stroke) { x.lineWidth = stroke[1]; x.strokeStyle = stroke[0]; x.strokeText(ch, -w / 2, 0); } x.fillStyle = fill; x.fillText(ch, -w / 2, 0); x.restore(); a += w / r; }
-  }
-  const DRAW = {
-    tag(n) { bg('#2a2f3a', '#11141b'); soft(540, 860, 300, 50);
-      x.strokeStyle = '#b9bec6'; x.lineWidth = 22; x.beginPath(); x.arc(540, 205, 58, 0, 7); x.stroke();              // ring
-      const g = x.createRadialGradient(470, 400, 40, 540, 560, 330); g.addColorStop(0, '#ffffff'); g.addColorStop(.45, '#d7dbe1'); g.addColorStop(1, '#8e949d');
-      x.fillStyle = g; x.beginPath(); x.arc(540, 560, 300, 0, 7); x.fill();
-      x.lineWidth = 10; x.strokeStyle = 'rgba(255,255,255,.7)'; x.beginPath(); x.arc(540, 560, 288, 0, 7); x.stroke();
-      x.fillStyle = '#5d636c'; x.beginPath(); x.arc(540, 300, 22, 0, 7); x.fill();                                    // hole
-      const px = fitPx(n, 440, 150); x.textAlign = 'center'; x.textBaseline = 'middle';
-      x.fillStyle = 'rgba(255,255,255,.75)'; x.fillText(n, 542, 575);                                                 // engraved: light edge
-      x.fillStyle = st.color === '#ffffff' ? '#4a4f57' : shade(st.color, .8); x.fillText(n, 540, 570);
-      x.font = `300 34px Nunito`; x.fillStyle = '#4a4f57'; x.fillText('♥ if found, please call', 540, 720); },
-    collar(n) { bg('#f3ece4', '#d9cdbf'); soft(540, 860, 380, 50);
-      x.lineCap = 'round'; x.strokeStyle = '#6b4a35'; x.lineWidth = 150; x.beginPath(); x.arc(540, 1180, 760, Math.PI * 1.22, Math.PI * 1.78); x.stroke();
-      x.strokeStyle = 'rgba(255,240,220,.55)'; x.lineWidth = 4; x.setLineDash([16, 12]);
-      for (const r of [820, 700]) { x.beginPath(); x.arc(540, 1180, r, Math.PI * 1.23, Math.PI * 1.77); x.stroke(); } x.setLineDash([]);
-      x.fillStyle = '#c9b27a'; x.strokeStyle = '#8a7440'; x.lineWidth = 10; x.beginPath(); x.roundRect(880, 470, 120, 170, 18); x.fill(); x.stroke();   // buckle
-      x.textAlign = 'left'; x.textBaseline = 'middle';
-      arcText(n, 540, 1180, 742, fitPx(n, 520, 110), st.color, ['rgba(0,0,0,.35)', 4]); },
-    bowl(n) { bg('#e9f4f8', '#bcdbe6'); soft(540, 900, 360, 48);
-      const g = x.createLinearGradient(220, 0, 860, 0); g.addColorStop(0, '#e9e6e1'); g.addColorStop(.5, '#ffffff'); g.addColorStop(1, '#d6d2cc');
-      x.fillStyle = g; x.beginPath(); x.moveTo(170, 430); x.lineTo(910, 430); x.quadraticCurveTo(870, 880, 540, 880); x.quadraticCurveTo(210, 880, 170, 430); x.fill();
-      x.fillStyle = '#8b6b52'; x.beginPath(); x.ellipse(540, 430, 370, 90, 0, 0, 7); x.fill();                                    // food inside
-      x.lineWidth = 26; x.strokeStyle = '#f7f5f2'; x.beginPath(); x.ellipse(540, 430, 370, 90, 0, 0, 7); x.stroke();
-      x.textAlign = 'center'; x.textBaseline = 'middle'; fitPx(n, 480, 130); x.fillStyle = 'rgba(0,0,0,.12)'; x.fillText(n, 543, 653); x.fillStyle = st.color === '#ffffff' ? '#2b2a33' : st.color; x.fillText(n, 540, 650); },
-    bandana(n) { bg('#fde9ef', '#f3c9d6'); soft(540, 830, 330, 46);
-      x.save(); x.beginPath(); x.moveTo(150, 300); x.lineTo(930, 300); x.lineTo(540, 860); x.closePath(); x.clip();
-      x.fillStyle = '#d93b5e'; x.fillRect(0, 0, W, W); x.fillStyle = 'rgba(255,255,255,.18)';
-      for (let i = 0; i < W; i += 70) { x.fillRect(i, 0, 26, W); x.fillRect(0, i, W, 26); } x.restore();
-      x.fillStyle = '#2b2a33'; x.beginPath(); x.roundRect(120, 255, 840, 80, 40); x.fill();                                        // collar band
-      x.textAlign = 'center'; x.textBaseline = 'middle'; const px = fitPx(n, 420, 120);
-      x.lineWidth = 14; x.strokeStyle = 'rgba(255,255,255,.9)'; x.strokeText(n, 540, 500); x.fillStyle = st.color === '#ffffff' ? '#2b2a33' : st.color; x.fillText(n, 540, 500); },
-    pajama(n) { bg('#eef0fb', '#c9cdea'); soft(540, 930, 340, 46);
-      const p = new Path2D('M380 170 L290 200 L150 340 L240 440 L300 390 L300 900 L780 900 L780 390 L840 440 L930 340 L790 200 L700 170 Q540 270 380 170 Z');
-      x.save(); x.clip(p); x.fillStyle = '#f4efe6'; x.fillRect(0, 0, W, W); x.strokeStyle = 'rgba(119,150,210,.35)'; x.lineWidth = 10;
-      for (let i = -W; i < W * 2; i += 60) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + W, W); x.stroke(); } x.restore();
-      x.lineWidth = 6; x.strokeStyle = '#d9cfc0'; x.stroke(p);
-      x.strokeStyle = '#d9cfc0'; x.beginPath(); x.moveTo(540, 250); x.lineTo(540, 900); x.stroke();                                                         // placket
-      for (const y of [380, 520, 660, 800]) { x.fillStyle = '#c9bba5'; x.beginPath(); x.arc(560, y, 13, 0, 7); x.fill(); }
-      x.fillStyle = 'rgba(255,255,255,.75)'; x.beginPath(); x.roundRect(620, 430, 130, 120, 14); x.fill();                         // pocket
-      x.textAlign = 'center'; x.textBaseline = 'middle'; const px = fitPx(n, 210, 80);
-      x.save(); x.translate(420, 480); x.rotate(-0.08); x.lineWidth = 6; x.strokeStyle = 'rgba(0,0,0,.18)'; x.strokeText(n, 3, 3);
-      x.fillStyle = st.color === '#ffffff' ? '#2b2a33' : st.color; x.fillText(n, 0, 0); x.setLineDash([6, 5]); x.lineWidth = 2; x.strokeStyle = 'rgba(255,255,255,.6)'; x.strokeText(n, 0, 0); x.restore(); },
-  };
   function draw() {
-    const n = (nameEl.value || '').trim().slice(0, 12) || 'Mochi';
-    x.setLineDash([]); x.filter = 'none'; DRAW[st.item](n);
-    x.font = '300 28px Nunito'; x.textAlign = 'right'; x.textBaseline = 'alphabetic'; x.fillStyle = 'rgba(0,0,0,.35)'; x.fillText('pajamas.Dog', W - 36, W - 32);
+    x.fillStyle = '#1b1824'; x.fillRect(0, 0, W, W);
+    if (st.img) { const s = Math.max(W / st.img.width, W / st.img.height); const w = st.img.width * s, h = st.img.height * s; x.drawImage(st.img, (W - w) / 2, (W - h) / 2, w, h); }
+    const n = (nameEl.value || '').trim().slice(0, 12) || 'Mochi', f = FONTS.find(f => f[0] === st.font);
+    x.save(); x.translate(st.x, st.y); x.rotate(tiltEl.value * Math.PI / 180);
+    x.font = `${f[3]} ${sizeEl.value}px "${f[2]}"`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    const dark = ['#2b2a33', '#3d6b4a'].includes(st.color);
+    x.lineJoin = 'round'; x.lineWidth = sizeEl.value / 9; x.strokeStyle = dark ? 'rgba(255,255,255,.85)' : 'rgba(0,0,0,.35)'; x.strokeText(n, 0, 0);
+    x.fillStyle = st.color; x.fillText(n, 0, 0); x.restore();
+    x.font = '300 28px Nunito'; x.textAlign = 'right'; x.textBaseline = 'alphabetic'; x.fillStyle = 'rgba(255,255,255,.75)'; x.fillText('pajamas.Dog', W - 30, W - 28);
   }
-  document.getElementById('save').onclick = () => cv.toBlob(async b => {
-    const f = new File([b], `pajamasdog-${st.item}.png`, { type: 'image/png' });
-    try { if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f], title: 'My pet’s name — pajamas.Dog' }); return; } } catch (e) { return; }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    try { window.pdTrack && pdTrack('name_save', { id: st.item }); } catch (e) {}
-  });
-  (document.fonts?.ready || Promise.resolve()).then(draw); draw();
+  // drag the name
+  let drag = false; const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * W / r.height]; };
+  cv.addEventListener('pointerdown', e => { drag = true; cv.setPointerCapture(e.pointerId); [st.x, st.y] = at(e); draw(); });
+  cv.addEventListener('pointermove', e => { if (!drag) return; [st.x, st.y] = at(e); draw(); });
+  cv.addEventListener('pointerup', () => drag = false); cv.style.touchAction = 'none';
+
+  if (LINE >= 0) {
+    ['cats', 'thumbs'].forEach(id => document.getElementById(id).style.display = 'none');
+    [...document.querySelectorAll('.lbl')].find(l => l.textContent === 'Item').hidden = true;
+    const b = document.getElementById('save'); b.textContent = 'Save name to my bag';
+    document.getElementById('see').textContent = 'Back to bag'; document.getElementById('see').href = 'cart.html';
+    b.onclick = () => { const bag = bagRead(); if (!bag[LINE]) { location.href = 'cart.html'; return; }
+      bag[LINE].custom = { name: (nameEl.value || '').trim().slice(0, 12) || 'Mochi', font: st.font, color: st.color, x: Math.round(st.x), y: Math.round(st.y), size: +sizeEl.value, tilt: +tiltEl.value };
+      try { localStorage.setItem('pd:bag', JSON.stringify(bag)); } catch (e) {}
+      try { window.pdTrack && pdTrack('name_bag', { id: st.item && st.item.id }); } catch (e) {}
+      location.href = 'cart.html'; };
+  } else document.getElementById('save').onclick = () => { try { cv.toDataURL(); } catch (e) { alert('Screenshot this preview to keep it — this photo can’t be saved directly.'); return; } cv.toBlob(async b => {
+    const file = new File([b], 'pajamasdog-name.png', { type: 'image/png' });
+    try { window.pdTrack && pdTrack('name_save', { id: st.item && st.item.id }); } catch (e) {}
+    try { if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: 'My pet’s name — pajamas.Dog' }); return; } } catch (e) { return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }); };
+  if (LINE < 0) thumbs(); (document.fonts?.ready || Promise.resolve()).then(draw);
 })();
 </script>
 </body>

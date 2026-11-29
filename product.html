@@ -82,7 +82,7 @@
       ${(p.sizes||[]).length ? `<div class="lbl2">Size</div><div class="sizes szs"></div>${p.cat==='pajamas' ? breedFitHTML(p) + sizeFinderHTML() : ''}` : ''}` : ''}
       <div class="ship">${p.src==='pd' ? 'Sold by PajamasDog. All sales final — <a href="returns.html" style="text-decoration:underline">Shipping &amp; Returns</a>.' : live ? `Sold, shipped and returned by ${shop}.` : 'Coming soon.'}${p.look && !look && !tried ? ' Photo shows a similar style.' : ''}</div>
       <div class="acts">
-        ${p.src==='pd' ? `<button class="btn" id="buy">${CHECKOUT_API ? 'Buy now' : 'Checkout opens soon'}</button>${CHECKOUT_API ? '<button class="btn ghost" id="bag">🛍 Add to bag</button><button class="btn ghost" id="gift">🎁 Send it as a gift</button>' : ''}`
+        ${p.src==='pd' ? `<button class="btn" id="buy">${CHECKOUT_API ? 'Buy now' : 'Checkout opens soon'}</button>${CHECKOUT_API ? '<button class="btn ghost" id="bag">🛍 Add to bag</button><a class="btn ghost" id="custom" href="name.html?id=' + encodeURIComponent(p.id) + '">✏️ Custom — add your pet\'s name</a><button class="btn ghost" id="gift">🎁 Send it as a gift</button>' : ''}`
           : live ? `<a class="btn" href="${linkOf(p)}" rel="sponsored noopener" target="_blank">See it on ${shop}</a>` : ''}
       </div>
     </div>`;

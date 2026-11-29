@@ -20,6 +20,7 @@
 .sum div{display:flex;justify-content:space-between;gap:12px;padding:5px 0}.sum small{opacity:.6;font-size:12px;display:block;margin-top:-2px}
 .sum .tot{border-top:1px solid rgba(255,255,255,.12);margin-top:8px;padding-top:10px;font-size:20px}
 .empty{opacity:.7;padding:30px 0}
+.cbtn{color:#77c7e3;font-size:12px;text-decoration:none}
 </style>
 <link rel="stylesheet" href="logo-motion.css">
 <script defer src="/track.js?v=1"></script>
@@ -53,7 +54,9 @@
       const price = priceSync(P, p, l.c, l.size) ?? p.price; sub += price;
       const color = (p.colors||[])[l.c] || '';
       return `<div class="ln"><a href="product.html?id=${encodeURIComponent(p.id)}">${p.img?`<img src="${p.img}" alt="">`:'<img alt="">'}</a>
-        <div><b>${p.name}</b><small>${[color, l.size].filter(Boolean).join(' · ')}</small><br><button data-del="${i}">Remove</button></div>
+        <div><b>${p.name}</b><small>${[color, l.size].filter(Boolean).join(' · ')}</small>
+        ${l.custom ? `<small style="opacity:.9;color:#77c7e3">✏️ Name: <b style="display:inline">${String(l.custom.name).replace(/[<>&"]/g,'')}</b> · preview only — name printing opens soon</small>` : ''}<br>
+        <a class="cbtn" href="name.html?id=${encodeURIComponent(p.id)}&line=${i}">${l.custom ? '✏️ Edit name' : '✏️ Custom name'}</a> · <button data-del="${i}">Remove</button></div>
         <div class="pr">$${price.toFixed(2)}</div></div>`;
     }).join('');
     sum.innerHTML = `<div class="sum">
