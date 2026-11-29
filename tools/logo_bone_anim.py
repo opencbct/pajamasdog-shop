@@ -31,8 +31,10 @@ pad = 6; box = (max(0, box[0] - pad), max(0, box[1] - pad), box[2] + pad, box[3]
 W = 480
 out = [fr.crop(box).resize((W, round(W * (box[3] - box[1]) / (box[2] - box[0]))), Image.LANCZOS) for fr in frames]
 durs[-1] += 0
-out[0].save(os.path.join(OUT, 'bone.webp'), save_all=True, append_images=out[1:], duration=durs, loop=0, quality=72, method=6, lossless=False)
 # still: the frame where the full mark is solid (most opaque pixels)
 best = max(range(len(out)), key=lambda i: (np.asarray(out[i])[..., 3] > 200).sum())
+# 11-29 형님 "한번 나오면 반복하지마": play once, stop on the full logo (no fade-out, no loop)
+out, durs = out[:best + 1], durs[:best + 1]
+out[0].save(os.path.join(OUT, 'bone.webp'), save_all=True, append_images=out[1:], duration=durs, loop=1, quality=72, method=6, lossless=False)
 out[best].save(os.path.join(OUT, 'bone_still.webp'), quality=90)
 print('bone.webp', out[0].size, len(out), 'frames', os.path.getsize(os.path.join(OUT, 'bone.webp')) // 1024, 'KB; still frame', best)
