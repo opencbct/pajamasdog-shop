@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Name it — PajamasDog</title>
+<meta name="description" content="Pick a tag, collar, bowl, bandana or pajama and see your pet's name on it — free, instantly.">
+<link rel="icon" href="/favicon.ico?v=6" sizes="48x48">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=4">
+<meta name="theme-color" content="#15131c">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;800&family=Pacifico&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shop.css?v=4">
+<link rel="stylesheet" href="logo-motion.css">
+<style>
+/* 11-29 형님: playground — pick an item, type the name, see it on the item. Drawn on the phone, free, nothing uploaded. */
+main{max-width:560px}
+h1{font-weight:300;font-size:28px;margin:4px 0 4px}
+h1 b{font-weight:600;color:#77c7e3}
+.lead{opacity:.75;margin-bottom:14px;font-weight:300}
+.stage{border-radius:24px;overflow:hidden;background:var(--card)}
+canvas{width:100%;display:block}
+.lbl{font-size:13px;opacity:.6;margin:16px 2px 8px}
+.row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.row::-webkit-scrollbar{display:none}
+.opt{flex:0 0 auto;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#fff;font:inherit;font-weight:300;font-size:15px;cursor:pointer;white-space:nowrap}
+.opt.on{background:#77c7e3;border-color:#77c7e3;color:#10202a;font-weight:400}
+.dot{width:38px;height:38px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.25)}
+.dot.on{border-color:#fff;box-shadow:0 0 0 2px #77c7e3}
+input[type=text]{width:100%;padding:14px 16px;border-radius:14px;border:0;background:var(--chip);color:var(--txt);font:inherit;font-size:18px;font-weight:300}
+.acts{display:grid;gap:10px;margin-top:18px}
+.note{font-size:12px;opacity:.5;margin-top:10px;font-weight:300}
+</style>
+<script defer src="/track.js?v=1"></script>
+</head>
+<body>
+<header>
+  <a href="/" aria-label="PajamasDog home"><img class="hlogo" src="img/logo2/logo3.png?v=6" alt="PajamasDog"></a>
+  <a class="back" href="/#fun">← Play</a>
+</header>
+<main>
+  <h1>🏷️ Name <b>it</b></h1>
+  <p class="lead">Pick an item, type your pet's name, see it right away.</p>
+  <div class="stage"><canvas id="cv" width="1080" height="1080"></canvas></div>
+
+  <div class="lbl">Item</div>
+  <div class="row" id="items"></div>
+  <div class="lbl">Pet's name</div>
+  <input type="text" id="name" maxlength="12" value="Mochi" autocomplete="off">
+  <div class="lbl">Lettering</div>
+  <div class="row" id="fonts"></div>
+  <div class="lbl">Colour</div>
+  <div class="row" id="colors"></div>
+
+  <div class="acts">
+    <button class="btn" id="save">Save &amp; share</button>
+    <a class="btn ghost" href="/?cat=custom#shop">Shop custom name items</a>
+  </div>
+  <p class="note">A playful preview drawn on your phone — the real item can look a little different. Nothing is uploaded.</p>
+</main>
+<footer><a href="/" class="flogo" aria-label="PajamasDog home"><img src="img/logo2/logo3.png?v=6" alt="" aria-hidden="true"></a>© 2026 PajamasDog</footer>
+<script>
+(() => {
+  const cv = document.getElementById('cv'), x = cv.getContext('2d'), W = 1080;
+  const ITEMS = [['tag','Name tag'],['collar','Collar'],['bowl','Bowl'],['bandana','Bandana'],['pajama','Pajama']];
+  const FONTS = [['script','Script','Pacifico'],['bold','Bold','Nunito'],['classic','Classic','Playfair Display']];
+  const COLORS = [['#77c7e3','sky'],['#ff5c93','pink'],['#2b2a33','charcoal'],['#c9a227','gold'],['#ffffff','white'],['#3d6b4a','green']];
+  const st = { item: 'tag', font: 'script', color: '#77c7e3' };
+  const q = new URLSearchParams(location.search);
+  if (ITEMS.some(i => i[0] === q.get('item'))) st.item = q.get('item');
+  const nameEl = document.getElementById('name');
+  const chips = (box, list, key, dot) => { const el = document.getElementById(box);
+    el.innerHTML = list.map(([v, l]) => dot ? `<button class="opt dot" data-v="${v}" aria-label="${l}" style="background:${v}"></button>` : `<button class="opt" data-v="${v}">${l}</button>`).join('');
+    const mark = () => el.querySelectorAll('.opt').forEach(b => b.classList.toggle('on', b.dataset.v === st[key]));
+    el.onclick = e => { const b = e.target.closest('.opt'); if (!b) return; st[key] = b.dataset.v; mark(); draw(); }; mark(); };
+  chips('items', ITEMS, 'item'); chips('fonts', FONTS, 'font'); chips('colors', COLORS, 'color', true);
+  nameEl.oninput = draw;
+
+  const fontOf = px => { const f = FONTS.find(f => f[0] === st.font); return `${st.font === 'bold' ? 800 : st.font === 'classic' ? 700 : 400} ${px}px "${f[2]}"`; };
+  const fitPx = (txt, max, start) => { let px = start; x.font = fontOf(px); while (x.measureText(txt).width > max && px > 20) { px -= 4; x.font = fontOf(px); } return px; };
+  const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); const c = [n >> 16, n >> 8 & 255, n & 255].map(v => Math.max(0, Math.min(255, Math.round(v * k)))); return `rgb(${c})`; };
+  const bg = (a, b) => { const g = x.createLinearGradient(0, 0, 0, W); g.addColorStop(0, a); g.addColorStop(1, b); x.fillStyle = g; x.fillRect(0, 0, W, W); };
+  const soft = (cx, cy, rx, ry) => { x.save(); x.filter = 'blur(28px)'; x.fillStyle = 'rgba(0,0,0,.28)'; x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, 7); x.fill(); x.restore(); };
+  // text along an arc (collar, bowl)
+  function arcText(t, cx, cy, r, px, fill, stroke) {
+    x.font = fontOf(px); const total = x.measureText(t).width; let a = -total / r / 2;
+    for (const ch of t) { const w = x.measureText(ch).width; x.save(); x.translate(cx, cy); x.rotate(a + w / r / 2); x.translate(0, -r);
+      if (stroke) { x.lineWidth = stroke[1]; x.strokeStyle = stroke[0]; x.strokeText(ch, -w / 2, 0); } x.fillStyle = fill; x.fillText(ch, -w / 2, 0); x.restore(); a += w / r; }
+  }
+  const DRAW = {
+    tag(n) { bg('#2a2f3a', '#11141b'); soft(540, 860, 300, 50);
+      x.strokeStyle = '#b9bec6'; x.lineWidth = 22; x.beginPath(); x.arc(540, 205, 58, 0, 7); x.stroke();              // ring
+      const g = x.createRadialGradient(470, 400, 40, 540, 560, 330); g.addColorStop(0, '#ffffff'); g.addColorStop(.45, '#d7dbe1'); g.addColorStop(1, '#8e949d');
+      x.fillStyle = g; x.beginPath(); x.arc(540, 560, 300, 0, 7); x.fill();
+      x.lineWidth = 10; x.strokeStyle = 'rgba(255,255,255,.7)'; x.beginPath(); x.arc(540, 560, 288, 0, 7); x.stroke();
+      x.fillStyle = '#5d636c'; x.beginPath(); x.arc(540, 300, 22, 0, 7); x.fill();                                    // hole
+      const px = fitPx(n, 440, 150); x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillStyle = 'rgba(255,255,255,.75)'; x.fillText(n, 542, 575);                                                 // engraved: light edge
+      x.fillStyle = st.color === '#ffffff' ? '#4a4f57' : shade(st.color, .8); x.fillText(n, 540, 570);
+      x.font = `300 34px Nunito`; x.fillStyle = '#4a4f57'; x.fillText('♥ if found, please call', 540, 720); },
+    collar(n) { bg('#f3ece4', '#d9cdbf'); soft(540, 860, 380, 50);
+      x.lineCap = 'round'; x.strokeStyle = '#6b4a35'; x.lineWidth = 150; x.beginPath(); x.arc(540, 1180, 760, Math.PI * 1.22, Math.PI * 1.78); x.stroke();
+      x.strokeStyle = 'rgba(255,240,220,.55)'; x.lineWidth = 4; x.setLineDash([16, 12]);
+      for (const r of [820, 700]) { x.beginPath(); x.arc(540, 1180, r, Math.PI * 1.23, Math.PI * 1.77); x.stroke(); } x.setLineDash([]);
+      x.fillStyle = '#c9b27a'; x.strokeStyle = '#8a7440'; x.lineWidth = 10; x.beginPath(); x.roundRect(880, 470, 120, 170, 18); x.fill(); x.stroke();   // buckle
+      x.textAlign = 'left'; x.textBaseline = 'middle';
+      arcText(n, 540, 1180, 742, fitPx(n, 520, 110), st.color, ['rgba(0,0,0,.35)', 4]); },
+    bowl(n) { bg('#e9f4f8', '#bcdbe6'); soft(540, 900, 360, 48);
+      const g = x.createLinearGradient(220, 0, 860, 0); g.addColorStop(0, '#e9e6e1'); g.addColorStop(.5, '#ffffff'); g.addColorStop(1, '#d6d2cc');
+      x.fillStyle = g; x.beginPath(); x.moveTo(170, 430); x.lineTo(910, 430); x.quadraticCurveTo(870, 880, 540, 880); x.quadraticCurveTo(210, 880, 170, 430); x.fill();
+      x.fillStyle = '#8b6b52'; x.beginPath(); x.ellipse(540, 430, 370, 90, 0, 0, 7); x.fill();                                    // food inside
+      x.lineWidth = 26; x.strokeStyle = '#f7f5f2'; x.beginPath(); x.ellipse(540, 430, 370, 90, 0, 0, 7); x.stroke();
+      x.textAlign = 'left'; x.textBaseline = 'middle'; arcText(n, 540, -900, 1520, fitPx(n, 470, 130), st.color === '#ffffff' ? '#2b2a33' : st.color); },
+    bandana(n) { bg('#fde9ef', '#f3c9d6'); soft(540, 830, 330, 46);
+      x.save(); x.beginPath(); x.moveTo(150, 300); x.lineTo(930, 300); x.lineTo(540, 860); x.closePath(); x.clip();
+      x.fillStyle = '#d93b5e'; x.fillRect(0, 0, W, W); x.fillStyle = 'rgba(255,255,255,.18)';
+      for (let i = 0; i < W; i += 70) { x.fillRect(i, 0, 26, W); x.fillRect(0, i, W, 26); } x.restore();
+      x.fillStyle = '#2b2a33'; x.beginPath(); x.roundRect(120, 255, 840, 80, 40); x.fill();                                        // collar band
+      x.textAlign = 'center'; x.textBaseline = 'middle'; const px = fitPx(n, 420, 120);
+      x.lineWidth = 14; x.strokeStyle = 'rgba(255,255,255,.9)'; x.strokeText(n, 540, 500); x.fillStyle = st.color === '#ffffff' ? '#2b2a33' : st.color; x.fillText(n, 540, 500); },
+    pajama(n) { bg('#eef0fb', '#c9cdea'); soft(540, 930, 340, 46);
+      const p = new Path2D('M380 170 L290 200 L150 340 L240 440 L300 390 L300 900 L780 900 L780 390 L840 440 L930 340 L790 200 L700 170 Q540 270 380 170 Z');
+      x.save(); x.clip(p); x.fillStyle = '#9fb7e8'; x.fillRect(0, 0, W, W); x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 8;
+      for (let i = -W; i < W * 2; i += 60) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + W, W); x.stroke(); } x.restore();
+      x.lineWidth = 6; x.strokeStyle = '#ffffff'; x.stroke(p);
+      x.beginPath(); x.moveTo(540, 250); x.lineTo(540, 900); x.stroke();                                                         // placket
+      for (const y of [380, 520, 660, 800]) { x.fillStyle = '#fff'; x.beginPath(); x.arc(560, y, 13, 0, 7); x.fill(); }
+      x.fillStyle = 'rgba(255,255,255,.9)'; x.beginPath(); x.roundRect(600, 420, 150, 140, 14); x.fill();                         // pocket
+      x.textAlign = 'center'; x.textBaseline = 'middle'; const px = fitPx(n, 300, 92);
+      x.save(); x.translate(420, 470); x.rotate(-0.08); x.lineWidth = 6; x.strokeStyle = 'rgba(0,0,0,.18)'; x.strokeText(n, 3, 3);
+      x.fillStyle = st.color; x.fillText(n, 0, 0); x.setLineDash([6, 5]); x.lineWidth = 2; x.strokeStyle = 'rgba(255,255,255,.6)'; x.strokeText(n, 0, 0); x.restore(); },
+  };
+  function draw() {
+    const n = (nameEl.value || '').trim().slice(0, 12) || 'Mochi';
+    x.setLineDash([]); x.filter = 'none'; DRAW[st.item](n);
+    x.font = '300 28px Nunito'; x.textAlign = 'right'; x.textBaseline = 'alphabetic'; x.fillStyle = 'rgba(0,0,0,.35)'; x.fillText('pajamas.Dog', W - 36, W - 32);
+  }
+  document.getElementById('save').onclick = () => cv.toBlob(async b => {
+    const f = new File([b], `pajamasdog-${st.item}.png`, { type: 'image/png' });
+    try { if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f], title: 'My pet’s name — pajamas.Dog' }); return; } } catch (e) { return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    try { window.pdTrack && pdTrack('name_save', { id: st.item }); } catch (e) {}
+  });
+  (document.fonts?.ready || Promise.resolve()).then(draw); draw();
+})();
+</script>
+</body>
+</html>
