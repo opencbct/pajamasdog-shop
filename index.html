@@ -47,7 +47,7 @@ header nav{display:flex;gap:28px;font-size:16px;font-weight:300}
 .cats-row a span{font-size:26px;line-height:1}
 .tag:has(img.plg){background:none!important;padding:0!important;box-shadow:none!important}
 .tag img.plg{filter:none}
-.tag img.plg{height:18px!important;opacity:.92;width:auto!important;max-width:none!important;aspect-ratio:auto!important;object-fit:contain!important;display:block;border-radius:0!important}
+.tag img.plg{height:18px!important;opacity:1;width:auto!important;max-width:none!important;aspect-ratio:auto!important;object-fit:contain!important;display:block;border-radius:0!important}
 .row.fun>*{flex:0 0 62%}
 @media(min-width:768px){.row.fun>*{flex:0 0 27%}}
 .fun-c{position:relative;border-radius:22px;padding:18px 16px 16px;min-height:190px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;color:#fff;background:linear-gradient(140deg,var(--c1),var(--c2));overflow:hidden}
@@ -116,7 +116,7 @@ h2{font-weight:300;font-size:28px;margin-bottom:16px}
 #grid .card,.row .card{background:#353049;overflow:visible;margin-top:30px;border-top-left-radius:0}
 #grid .card>.pw>.tag,.row .card>.pw>.tag{height:30px;display:flex!important;align-items:center;padding:0 16px 0 12px!important;background:#353049!important;border-radius:12px 12px 0 0!important}
 #grid .card>.pw>.tag::after,.row .card>.pw>.tag::after{content:"";position:absolute;right:-14px;bottom:0;width:14px;height:14px;background:radial-gradient(circle at 100% 0,transparent 13.5px,#353049 14px)}
-#grid .card .tag img.plg,.row .card .tag img.plg{height:15px!important;filter:none;opacity:.8}
+#grid .card .tag img.plg,.row .card .tag img.plg{height:15px!important;filter:none;opacity:1}
 .tag img.plg-partner{opacity:1!important;filter:none!important} /* Amazon: no colour change */
 .card img{width:calc(100% - 16px);margin:8px 8px 0;aspect-ratio:1/1;object-fit:cover;display:block;border-radius:16px}
 .card .cap{padding:10px 14px 14px}
@@ -322,7 +322,7 @@ footer .flogo img{width:100%;height:auto;display:block}
 // ---- Infinite scroll --------------------------------------------------------
 const grid = document.getElementById('grid'), more = document.getElementById('more');
 let cat='all', page=0, busy=false, done=false, run=0;
-const card = p => `<a class="card" href="product.html?id=${encodeURIComponent(p.id)}"><span class="pw"><span class="tag">${p.src==='pd' ? '<img class="plg" src="img/logo2/tab3.png?v=6" alt="PajamasDog">' : shopBadge(p.src||"sample", p.id, p.badge)}</span>${p.img?`<img src="${p.img}" alt="${p.name}" loading="lazy">`:`<div class="ph" style="--c:${p.color||'#f3c6d6'}"><span>🐾</span></div>`}</span><div class="cap"><b>${p.name}</b><span>${p.note||''}</span>${p.price?`<em class="pr">$${p.price.toFixed(2)}</em>`:''}${p.pop>=100?`<i class="hot">🔥 In ${p.pop.toLocaleString('en-US')} shops</i>`:''}</div></a>`;
+const card = p => `<a class="card" href="product.html?id=${encodeURIComponent(p.id)}"><span class="pw"><span class="tag">${p.src==='pd' ? '<img class="plg" src="img/logo2/tab3.png?v=7" alt="PajamasDog">' : shopBadge(p.src||"sample", p.id, p.badge)}</span>${p.img?`<img src="${p.img}" alt="${p.name}" loading="lazy">`:`<div class="ph" style="--c:${p.color||'#f3c6d6'}"><span>🐾</span></div>`}</span><div class="cap"><b>${p.name}</b><span>${p.note||''}</span>${p.price?`<em class="pr">$${p.price.toFixed(2)}</em>`:''}${p.pop>=100?`<i class="hot">🔥 In ${p.pop.toLocaleString('en-US')} shops</i>`:''}</div></a>`;
 async function loadNext(){
   if(busy||done) return; busy=true; const my=run;
   more.textContent='Loading more…';
