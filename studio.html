@@ -7,7 +7,7 @@ try { const b = sessionStorage.getItem('pd:back'); if (b && /stripe\.com/.test(d
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dress-up studio — PajamasDog</title>
 <meta name="description" content="Pick your pet, dress it in pajamas, hats, collars, leashes and goggles, and see the whole look with prices.">
-<link rel="icon" href="/favicon.ico?v=5" sizes="48x48">
+<link rel="icon" href="/favicon.ico?v=6" sizes="48x48">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=4">
 <meta name="theme-color" content="#15131c">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600&display=swap" rel="stylesheet">
@@ -106,7 +106,7 @@ body{padding-bottom:70px}
 </head>
 <body>
 <header>
-  <a href="/" aria-label="PajamasDog home"><img class="hlogo" src="img/logo2/logo3.png?v=5" alt="PajamasDog"></a>
+  <a href="/" aria-label="PajamasDog home"><img class="hlogo" src="img/logo2/logo3.png?v=6" alt="PajamasDog"></a>
   <a class="back" href="/">← Home</a>
 </header>
 <main>
@@ -164,7 +164,7 @@ body{padding-bottom:70px}
   </div>
 </main>
 <a class="minicart" id="minicart" href="#cartbox" hidden><span id="mcN">0</span> items in your outfit · <b>View cart</b></a>
-<footer><a href="/" class="flogo" aria-label="PajamasDog home"><img src="img/logo2/logo3.png?v=5" alt="" aria-hidden="true"></a>PajamasDog links to partner shops. <a href="privacy.html" style="text-decoration:underline">Privacy</a></footer>
+<footer><a href="/" class="flogo" aria-label="PajamasDog home"><img src="img/logo2/logo3.png?v=6" alt="" aria-hidden="true"></a>PajamasDog links to partner shops. <a href="privacy.html" style="text-decoration:underline">Privacy</a></footer>
 
 <script src="shop.js?v=8"></script>
 <script>
@@ -523,7 +523,7 @@ function openGift(){
   document.querySelector('main h1').after(b); update();
 }
 // ---- Share: the dressed pet + our logo + link, as one picture ----
-const LOGO = new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = 'img/logo2/logo3.png?v=5'; });
+const LOGO = new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = 'img/logo2/logo3.png?v=6'; });
 async function lookImage(){
   const svg = $('stage').querySelector('svg').outerHTML.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ');
   const pic = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
