@@ -188,11 +188,11 @@ footer .flogo img{width:100%;height:auto;display:block}
 .cline b{font-weight:600;color:#ffd3e2}
 @media(max-width:600px){.hero header.over{padding:22px 20px 40px}.hero header.over .hlogo{height:44px!important}.cline{font-size:12px;margin-top:8px}}
 /* 11-29 형님: burger (top-left) opens the Shop-by categories as a menu */
-.burger{width:44px;height:44px;margin:6px 16px 0 -6px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;cursor:pointer;flex:0 0 auto;transition:background .2s}
-.burger span{display:block;width:18px;height:1.6px;background:#fff;border-radius:2px}
-.burger:hover,.burger:focus-visible{background:rgba(119,199,227,.85);border-color:#bfe6f4}
-.hero header.over{justify-content:flex-start}.hero header.over nav{margin-left:auto}
-.drawer{position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);z-index:90;background:#1b1824;box-shadow:12px 0 40px rgba(0,0,0,.5);padding:18px 18px 24px;overflow-y:auto;transform:translateX(-105%);transition:transform .3s ease;display:block}
+.burger{width:44px;height:44px;margin:4px -8px 0 auto;border:0;background:none;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:6px;cursor:pointer;flex:0 0 auto;padding:8px}
+.burger span{display:block;width:26px;height:2px;background:#fff;border-radius:2px;box-shadow:0 1px 4px rgba(0,0,0,.45);transition:background .2s,width .2s}.burger span:nth-child(2){width:20px}
+.burger:hover span,.burger:focus-visible span{background:#77c7e3;width:26px}
+.hero header.over{justify-content:space-between}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(320px,86vw);z-index:90;background:#1b1824;box-shadow:-12px 0 40px rgba(0,0,0,.5);padding:18px 18px 24px;overflow-y:auto;transform:translateX(105%);transition:transform .3s ease;display:block}
 .drawer.open{transform:none}
 .dshade{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45)}
 .dhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.dhead b{font-weight:300;font-size:20px}
@@ -201,7 +201,7 @@ footer .flogo img{width:100%;height:auto;display:block}
 .dlist a:hover{background:rgba(119,199,227,.18)}
 .dlist i{width:48px;height:48px;border-radius:14px;background:#2a2636 center/cover;flex:0 0 auto}
 .dfoot{border-top:1px solid rgba(255,255,255,.1);margin-top:12px;padding-top:12px;display:grid;gap:10px}.dfoot a{color:#fff;opacity:.75;font-weight:300}
-@media(max-width:600px){.burger{width:40px;height:40px;margin:2px 12px 0 -4px}}
+@media(max-width:600px){.burger{margin:0 -8px 0 auto}}
 </style>
 <link rel="stylesheet" href="logo-motion.css">
 <script defer src="/track.js?v=1"></script>
@@ -210,7 +210,7 @@ footer .flogo img{width:100%;height:auto;display:block}
 <nav class="drawer" id="menu" aria-label="Shop by" hidden>
   <div class="dhead"><b>Shop by</b><button class="dx" id="menuX" aria-label="Close menu">✕</button></div>
   <div class="dlist" id="dlist"></div>
-  <div class="dfoot"><a href="gallery.html">Gallery</a><a href="cart.html">Your bag</a><a href="help.html">Help &amp; returns</a><a href="partners.html">Partner program</a></div>
+  <div class="dfoot"><a href="#shop" data-go="pajamas">Pajamas</a><a href="#acc">Accessories</a><a href="gallery.html">Gallery</a><a href="cart.html">Your bag</a><a href="help.html">Help &amp; returns</a><a href="partners.html">Partner program</a></div>
 </nav>
 <div class="dshade" id="dshade" hidden></div>
 <div class="hero">
@@ -218,9 +218,8 @@ footer .flogo img{width:100%;height:auto;display:block}
   <div class="sparkle" id="sparkle" aria-hidden="true"></div>
   <div class="snow" id="snow" aria-hidden="true"></div>
   <header class="over">
-    <button class="burger" id="burger" aria-label="Menu" aria-controls="menu" aria-expanded="false"><span></span><span></span><span></span></button>
     <div class="brand"><a href="/" aria-label="PajamasDog home"><img class="hlogo" src="img/logo2/logo3.png?v=6" alt="PajamasDog"></a></div>
-    <nav><a href="#shop">Pajamas</a><a href="#acc">Accessories</a><a href="gallery.html">Gallery</a></nav>
+    <button class="burger" id="burger" aria-label="Menu" aria-controls="menu" aria-expanded="false"><span></span><span></span><span></span></button>
   </header>
   <div class="txt">
     <span class="kicker">✨ Free AI fashion show</span>
@@ -500,7 +499,7 @@ document.addEventListener('click', e => { const a = e.target.closest('[data-go]'
 })();
 </script>
 <script>
-// 11-29 형님: burger menu = the same Shop-by list
+// 11-29 형님: burger menu (top-right) = the same Shop-by list + the old text menu
 (() => {
   const m = document.getElementById('menu'), sh = document.getElementById('dshade'), b = document.getElementById('burger'); if (!m || !b) return;
   document.getElementById('dlist').innerHTML = [...document.querySelectorAll('.row.shopby > .sb')].map(a =>
