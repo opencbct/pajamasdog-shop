@@ -64,6 +64,7 @@ header nav{display:flex;gap:28px;font-size:16px;font-weight:300}
 .btn.big{font-size:19px;padding:16px 30px;cursor:pointer}
 /* 11-24: big centered Photo / Video upload buttons */
 .upl{display:flex;gap:22px;justify-content:center;margin:18px 0 8px}
+@media(min-width:700px){.upl{justify-content:flex-start}}
 /* 11-29 형님: no words, refined line icons on frosted-glass circles */
 .upbtn{width:78px;height:78px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;
   background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.55);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);
@@ -226,14 +227,13 @@ footer .flogo img{width:100%;height:auto;display:block}
     <button class="burger" id="burger" aria-label="Menu" aria-controls="menu" aria-expanded="false"><span></span><span></span><span></span></button>
   </header>
   <div class="txt">
-    <span class="kicker">✨ Free AI fashion show</span>
     <h1>Your pet's breed<br>on <b>our runway</b>.</h1>
-    <p>Add a photo. The phone's AI finds the closest breed and shows it in our pajamas.</p>
-    <div class="cline" id="cline">🎁 <b>WELCOME10</b> · 10% off first order · Free shipping US &amp; CA</div>
     <div class="upl">
       <label class="upbtn" for="heroPhoto" aria-label="Add a photo" title="Photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8.5A2 2 0 0 1 5.5 6.5h2l1.4-2h6.2l1.4 2h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg></label>
       <label class="upbtn vid" for="heroVideo" aria-label="Add a video" title="Video"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.8" y="6.5" width="13" height="11" rx="2.2"/><path d="M15.8 10.6l5.2-3v8.8l-5.2-3z"/></svg></label>
     </div>
+    <p class="sub">Add a photo. The phone's AI finds the closest breed and shows it in our pajamas.</p>
+    <div class="cline" id="cline">🎁 <b>WELCOME10</b> · 10% off first order · Free shipping US &amp; CA</div>
     <input type="file" accept="image/*" id="heroPhoto" hidden>
     <input type="file" accept="video/*" id="heroVideo" hidden>
     <a class="btn ghost" href="#fun">More AI fun ✨</a>
