@@ -80,7 +80,7 @@ const visualOf = p => p.img ? `<img src="${p.img}" alt="${p.name}">` : `<div cla
 // Partner badge: uses img/partners/<src>.svg when we have the partner's approved logo file; else the name.
 // 11-28 형님: Amazon logo only on Amazon-linked cards. File must be the unchanged one from Associates Central;
 // until img/partners/amazon.png exists the card falls back to our own badge (onerror).
-const PARTNER_LOGOS = {amazon:'img/partners/amazon.png'};
+const PARTNER_LOGOS = {};   // put {amazon:'img/partners/amazon.png'} back once the approved file is in img/partners/
 // 형님 11-24: until we may use a partner's logo (e.g. Amazon), every card carries the PajamasDog logo.
 // Our wordmark in rotating colors (multicolor, purple, cyan, pink, dark), picked per product so the grid looks lively.
 const BADGES = 6;    // img/badge_00..05.png = new puppy logo (11-25): white/dark text + pink/cyan/purple/yellow
