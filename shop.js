@@ -87,7 +87,7 @@ const BADGES = 6;    // img/badge_00..05.png = new puppy logo (11-25): white/dar
 const badgeColor = id => String([...String(id||'')].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0, 7) % BADGES).padStart(2,'0');
 // 11-29 형님: old colour badges retired. Partner cards show the partner's name (text, until an approved logo file exists);
 // our own cards show the current white logo.
-const OUR_TAB = 'img/logo2/tab3.png?v=8';
+const OUR_TAB = 'img/logo2/tab3.png?v=9';
 const partnerPill = src => `<span class="ppill">${(SOURCES[src]||{}).label||src}</span>`;
 const shopBadge = (src, id, badge) => src==='pd' || src==='sample' || !SOURCES[src] ? `<img class="plg" src="${OUR_TAB}" alt="PajamasDog">`
   : PARTNER_LOGOS[src] ? `<img class="plg plg-partner" src="${PARTNER_LOGOS[src]}" alt="${SOURCES[src].label}" onerror="this.outerHTML='${partnerPill(src).replace(/"/g,'&quot;')}'">` : partnerPill(src);

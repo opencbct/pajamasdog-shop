@@ -35,8 +35,28 @@ durs[-1] += 0
 best = max(range(len(out)), key=lambda i: (np.asarray(out[i])[..., 3] > 200).sum())
 # 11-29 형님 "한번 나오면 반복하지마": play once, stop on the full logo (no fade-out, no loop)
 out, durs = out[:best + 1], durs[:best + 1]
-# 11-29 형님 "뼈다구가 없다": end on the full logo WITH the bone resting at its left (the bone of frame 0)
-end = out[-1].copy(); end.alpha_composite(out[0]); out.append(end); durs.append(durs[-1])
+# 11-29 형님 "끝나면 스카이블루로 바꿔서 고정": a short cross-fade into the sky-blue logo (same place, same size), then it stays.
+SKY = os.path.expanduser('~/Library/Mobile Documents/com~apple~CloudDocs/Coding/Logo/pajamasDog/uspto/final_color_skyblue.webp')
+BLUE = np.array([119, 199, 227], float)
+s = np.asarray(Image.open(SKY).convert('RGB')).astype(float)
+b = np.clip((s[..., 2] - s[..., 0]) / (BLUE[2] - BLUE[0]), 0, 1)          # blue share
+w = np.clip((s[..., 0] - BLUE[0] * b) / 255, 0, 1); w = np.where(w > .93, 1, w)
+k = np.clip(1 - w - b, 0, 1)                                               # black share
+solid = b > .8; r = np.nonzero(solid[230])[0]; r = r[r > s.shape[1] // 2]; x0, x1 = r.min(), r.max()
+c = np.nonzero(solid[:, x0 + 60])[0]; y0, y1 = c.min(), c.max()
+from PIL import ImageDraw
+m = Image.new('L', (s.shape[1], s.shape[0]), 0); ImageDraw.Draw(m).rounded_rectangle([x0, y0, x1, y1], radius=30, fill=255)
+inside = np.asarray(m) > 127
+alpha = np.where(inside, 1.0, k + b)
+rgb = np.where(inside[..., None], w[..., None] * 255 + b[..., None] * BLUE + k[..., None] * 255,
+               (k[..., None] * SOFT + b[..., None] * BLUE) / np.maximum(k + b, 1e-6)[..., None])
+sky = Image.fromarray(np.dstack([np.clip(rgb, 0, 255), alpha * 255]).astype(np.uint8), 'RGBA'); sky = sky.crop(sky.getbbox())
+last = out[-1]; lb = last.getbbox()
+sky = sky.resize((lb[2] - lb[0], lb[3] - lb[1]), Image.LANCZOS)
+final = Image.new('RGBA', last.size, (0, 0, 0, 0)); final.alpha_composite(sky, (lb[0], lb[1]))
+for t in (.25, .5, .75):
+    out.append(Image.blend(last, final, t)); durs.append(90)
+out.append(final); durs.append(200)
 out[0].save(os.path.join(OUT, 'bone.webp'), save_all=True, append_images=out[1:], duration=durs, loop=1, quality=72, method=6, lossless=False)
 out[-1].save(os.path.join(OUT, 'bone_still.webp'), quality=90)
 print('bone.webp', out[0].size, len(out), 'frames', os.path.getsize(os.path.join(OUT, 'bone.webp')) // 1024, 'KB; still frame', best)
