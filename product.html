@@ -50,7 +50,7 @@
 </header>
 <main id="main" class="two"></main>
 <footer><a href="/" class="flogo" aria-label="PajamasDog home"><img src="img/logo2/bone.webp?v=5" alt="" aria-hidden="true"></a>Sold and shipped by PajamasDog. <a href="returns.html" style="text-decoration:underline">Shipping &amp; Returns</a> · <a href="privacy.html" style="text-decoration:underline">Privacy</a><br><small style="opacity:.6">As an Amazon Associate we earn from qualifying purchases. Some links to partner shops are affiliate links.</small></footer>
-<script src="shop.js?v=18"></script>
+<script src="shop.js?v=20"></script>
 <script src="welcome.js?v=2"></script>
 <script src="sizes_data.js?v=2"></script>
 <script src="sizes_extra.js?v=1"></script>
@@ -89,6 +89,8 @@
           : live ? `<a class="btn" href="${linkOf(p)}" rel="sponsored noopener" target="_blank">See it on ${shop}</a>` : ''}
       </div>
     </div>`;
+  // 11-29 형님: saved name → the big photo shows the item with the name on it
+  if (NAMED && p.img && !tried) namedPreview(p.img, NAMED, 900).then(cv => { const im = main.querySelector('.pic img'); if (cv && im) { cv.style.cssText = 'width:100%;aspect-ratio:1/1;display:block'; im.replaceWith(cv); } });
   // Item -> color -> size: sizes shown are the ones in stock for the chosen color.
   const colorIdx = () => +(main.querySelector('.cols .on')?.dataset.c || 0);
   let size = q.get('size') || '';

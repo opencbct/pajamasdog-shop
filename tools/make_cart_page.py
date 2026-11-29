@@ -28,7 +28,7 @@ JS = """<script>
 (async () => {
   const list = document.getElementById('list'), sum = document.getElementById('sum');
   const P = await PRICES;
-  const draw = async () => {
+  let draw = async () => {
     const bag = bagGet();
     if(!bag.length){ list.innerHTML = '<p class="empty">Your bag is empty. <a href="/#shop" style="text-decoration:underline">Keep shopping</a></p>'; sum.innerHTML = ''; return; }
     const rows = await Promise.all(bag.map(async (l, i) => ({ l, i, p: await getProduct(l.id) })));
@@ -60,6 +60,10 @@ JS = """<script>
     <p style="font-size:12px;opacity:.55;margin-top:10px">Secure payment by Stripe. All sales final — <a href="returns.html" style="text-decoration:underline">Shipping &amp; Returns</a>.</p>`;
     document.getElementById('pay').onclick = () => payDirect(bagGet());
   };
+  // 11-29 형님: lines with a saved name show the photo with the name on it
+  const decorate = () => bagGet().forEach((l, i) => { if (!l.custom) return; const a = list.querySelectorAll('.ln')[i]?.querySelector('a img'); if (!a) return;
+    namedPreview(a.getAttribute('src'), l.custom, 240).then(cv => { if (cv) { cv.style.cssText = 'width:76px;height:76px;border-radius:14px;display:block'; a.replaceWith(cv); } }); });
+  const _draw = draw; draw = async () => { await _draw(); decorate(); };
   list.addEventListener('click', e => { const b = e.target.closest('[data-del]'); if(!b) return; const bag = bagGet(); bag.splice(+b.dataset.del, 1); bagSet(bag); draw(); });
   draw();
 })();

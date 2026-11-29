@@ -180,6 +180,34 @@ if(PD_REF) document.addEventListener('DOMContentLoaded', () => {
   b.textContent = `🐾 Partner code ${PD_REF}: 10% off is added at checkout`;
   document.body.prepend(b);
 });
+// 11-29 형님: wherever a custom name is saved (product page, bag), show the item photo WITH the name on it.
+// Same drawing as name.html (1080-px canvas coordinates, cover-cropped square photo).
+const NAME_FONTS = {script: [400, 'Pacifico'], bold: [800, 'Nunito'], classic: [700, 'Playfair Display']};
+const NAME_FONTS_READY = new Promise(ok => {
+  if (document.querySelector('link[href*="Pacifico"]')) return ok();
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.onload = l.onerror = () => ok();
+  l.href = 'https://fonts.googleapis.com/css2?family=Pacifico&family=Playfair+Display:wght@700&family=Nunito:wght@800&display=swap';
+  document.head.appendChild(l); setTimeout(ok, 3000);
+});
+function namedPreview(src, c, px = 600) {
+  return new Promise(res => {
+    const im = new Image(); if (!/^\/?img\//.test(src)) im.crossOrigin = 'anonymous';
+    im.onerror = () => { if (im.crossOrigin) { im.crossOrigin = null; im.src = src + (src.includes('?') ? '&' : '?') + 'n=1'; } else res(null); };
+    im.onload = async () => {
+      try { await NAME_FONTS_READY; await document.fonts?.load(`${NAME_FONTS[c.font]?.[0] || 400} 40px "${NAME_FONTS[c.font]?.[1] || 'Pacifico'}"`); } catch (e) {}
+      const cv = document.createElement('canvas'); cv.width = cv.height = px; const x = cv.getContext('2d'), k = px / 1080;
+      const s = Math.max(px / im.width, px / im.height); x.drawImage(im, (px - im.width * s) / 2, (px - im.height * s) / 2, im.width * s, im.height * s);
+      const [w, fam] = NAME_FONTS[c.font] || NAME_FONTS.script, size = (c.size || 120) * k;
+      x.save(); x.translate((c.x ?? 540) * k, (c.y ?? 600) * k); x.rotate((c.tilt || 0) * Math.PI / 180);
+      x.font = `${w} ${size}px "${fam}"`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
+      const dark = ['#2b2a33', '#3d6b4a'].includes(c.color);
+      x.lineWidth = size / 9; x.strokeStyle = dark ? 'rgba(255,255,255,.85)' : 'rgba(0,0,0,.35)'; x.strokeText(c.name, 0, 0);
+      x.fillStyle = c.color || '#fff'; x.fillText(c.name, 0, 0); x.restore();
+      res(cv);
+    };
+    im.src = src;
+  });
+}
 // 11-29 형님: a bag (cart) like Amazon — add several items, see shipping + tax + total before paying.
 // Kept in this browser only (localStorage). Checkout still sends just ids/sizes; the server sets every price.
 const bagGet = () => { try { return JSON.parse(localStorage.getItem('pd:bag') || '[]'); } catch(e){ return []; } };

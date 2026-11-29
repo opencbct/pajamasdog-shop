@@ -35,7 +35,7 @@
 </header>
 <main class="bag"><h1>Your bag</h1><div id="list"></div><div id="sum"></div></main>
 <footer><a href="/" class="flogo" aria-label="PajamasDog home"><img src="img/logo2/bone.webp?v=5" alt="" aria-hidden="true"></a>Sold and shipped by PajamasDog. <a href="returns.html" style="text-decoration:underline">Shipping &amp; Returns</a> · <a href="privacy.html" style="text-decoration:underline">Privacy</a><br><small style="opacity:.6">As an Amazon Associate we earn from qualifying purchases. Some links to partner shops are affiliate links.</small></footer>
-<script src="shop.js?v=18"></script>
+<script src="shop.js?v=20"></script>
 <script src="welcome.js?v=2"></script>
 <script src="sizes_data.js?v=2"></script>
 <script src="sizes_extra.js?v=1"></script>
@@ -47,7 +47,7 @@
 (async () => {
   const list = document.getElementById('list'), sum = document.getElementById('sum');
   const P = await PRICES;
-  const draw = async () => {
+  let draw = async () => {
     const bag = bagGet();
     if(!bag.length){ list.innerHTML = '<p class="empty">Your bag is empty. <a href="/#shop" style="text-decoration:underline">Keep shopping</a></p>'; sum.innerHTML = ''; return; }
     const rows = await Promise.all(bag.map(async (l, i) => ({ l, i, p: await getProduct(l.id) })));
@@ -79,6 +79,10 @@
     <p style="font-size:12px;opacity:.55;margin-top:10px">Secure payment by Stripe. All sales final — <a href="returns.html" style="text-decoration:underline">Shipping &amp; Returns</a>.</p>`;
     document.getElementById('pay').onclick = () => payDirect(bagGet());
   };
+  // 11-29 형님: lines with a saved name show the photo with the name on it
+  const decorate = () => bagGet().forEach((l, i) => { if (!l.custom) return; const a = list.querySelectorAll('.ln')[i]?.querySelector('a img'); if (!a) return;
+    namedPreview(a.getAttribute('src'), l.custom, 240).then(cv => { if (cv) { cv.style.cssText = 'width:76px;height:76px;border-radius:14px;display:block'; a.replaceWith(cv); } }); });
+  const _draw = draw; draw = async () => { await _draw(); decorate(); };
   list.addEventListener('click', e => { const b = e.target.closest('[data-del]'); if(!b) return; const bag = bagGet(); bag.splice(+b.dataset.del, 1); bagSet(bag); draw(); });
   draw();
 })();
