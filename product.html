@@ -91,7 +91,7 @@
     </div>`;
   // 11-29 형님: saved name → the big photo shows the item with the name on it
   // 11-29 형님 "ai로": the name made INTO the product by AI (pajamasdog-ai, mode:name). Cached per item+name in this tab.
-  if (NAMED && p.img && !tried) {
+  if (NAMED && p.img && !tried && false) {   // 11-29 형님: AI only after payment — before that, the free on-phone preview below
     const ck = 'pd:nameai:' + p.id + ':' + NAMED.name + ':' + NAMED.font + ':' + NAMED.color;
     const show = src => { const box = main.querySelector('.pic'); const old = box.querySelector('img,canvas'); const im = new Image(); im.src = src; im.alt = p.name + ' with ' + NAMED.name;
       im.style.cssText = 'width:100%;aspect-ratio:1/1;object-fit:cover;display:block'; old ? old.replaceWith(im) : box.prepend(im); };
@@ -108,6 +108,7 @@
         .catch(() => document.getElementById('aiwait')?.remove());
     }
   }
+  if (NAMED && p.img && !tried) namedPreview(p.img, NAMED, 900).then(cv => { const im = main.querySelector('.pic img'); if (cv && im) { cv.style.cssText = 'width:100%;aspect-ratio:1/1;display:block'; im.replaceWith(cv); } });
   // Item -> color -> size: sizes shown are the ones in stock for the chosen color.
   const colorIdx = () => +(main.querySelector('.cols .on')?.dataset.c || 0);
   let size = q.get('size') || '';

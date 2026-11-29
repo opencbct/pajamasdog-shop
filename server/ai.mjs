@@ -174,6 +174,8 @@ const HOW = [  // where and how a name goes on each kind of item
 const howOf = n => (HOW.find(([re]) => re.test(n)) || [null, 'printed on the front of the product'])[1];
 
 async function nameOnItem(req, ip) {
+  // 11-29 형님 "결재가 이루어졌을때 사용가능하게 — 안그러면 내 돈부터 지출": only for a PAID order line with a custom name.
+  if (!(await paidNameOk(String(req.session || ''), String(req.product || ''), String(req.name || '')))) return json(402, { error: 'The AI picture is made after you order.' });
   const day = new Date().toISOString().slice(0, 10);
   if (day !== nameDay) { nameDay = day; nameCount = 0; }
   const mine = (nameHits.get(ip) || []).filter(t => Date.now() - t < 86_400_000);
@@ -210,4 +212,14 @@ async function nameOnItem(req, ip) {
     if (t.status === 'FAILED' || t.status === 'CANCELLED') { console.log('runway name failed', JSON.stringify(t).slice(0, 300)); return json(502, { error: 'AI could not make this one. Try again.' }); }
   }
   return json(504, { error: 'AI took too long. Try again.' });
+}
+
+// Paid check: the checkout Lambda confirms the Stripe session is paid and has this item with this name (endpoint /paid-name).
+// Until that endpoint exists this returns false, so no AI money is spent before a customer pays.
+const PAID_NAME = new Map();
+async function paidNameOk(session, id, name) {
+  if (!/^cs_(live|test)_[A-Za-z0-9]+$/.test(session)) return false;
+  const k = session + '|' + id + '|' + name; if (PAID_NAME.has(k)) return PAID_NAME.get(k);
+  let ok = false; try { const r = await (await fetch(`${CHECKOUT}/paid-name?s=${encodeURIComponent(session)}&id=${encodeURIComponent(id)}&n=${encodeURIComponent(name)}`)).json(); ok = !!r.ok; } catch { ok = false; }
+  PAID_NAME.set(k, ok); return ok;
 }
