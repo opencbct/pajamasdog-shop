@@ -46,6 +46,7 @@ canvas{cursor:grab}
   <p class="lead">Pick a real item, type your pet's name, drag it where you like.</p>
   <div class="stage"><canvas id="cv" width="1080" height="1080"></canvas></div>
   <p class="note" style="margin-top:6px">Drag the name to move it.</p>
+  <div class="acts" id="topActs" style="margin-top:12px" hidden><button class="btn" id="keep">✓ Save name &amp; back to item</button></div>
 
   <div class="lbl">Pet's name</div>
   <input type="text" id="name" maxlength="12" value="Mochi" autocomplete="off">
@@ -85,7 +86,11 @@ canvas{cursor:grab}
   // 11-29 형님: from the bag — "Custom" on a bag line lands here with that item; Save puts the name back on the line
   const LINE = q.has('line') ? +q.get('line') : -1;
   const bagRead = () => { try { return JSON.parse(localStorage.getItem('pd:bag') || '[]'); } catch (e) { return []; } };
-  const saved = LINE >= 0 ? (bagRead()[LINE] || {}).custom : null;
+  // 11-29 형님: from a product page's "Custom" button (?id=, no line) — Save keeps the name for that item and goes back to it
+  const FROM_ITEM = LINE < 0 && q.has('id');
+  const KEY = 'pd:custom:' + q.get('id');
+  const itemSaved = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } };
+  const saved = LINE >= 0 ? (bagRead()[LINE] || {}).custom : FROM_ITEM ? itemSaved() : null;
   if (saved) { nameEl.value = saved.name; st.font = saved.font || st.font; st.color = saved.color || st.color; st.x = saved.x ?? st.x; st.y = saved.y ?? st.y; sizeEl.value = saved.size || sizeEl.value; tiltEl.value = saved.tilt || 0; }
 
   const chips = (box, list, key, dot, after) => { const el = document.getElementById(box);
@@ -119,13 +124,27 @@ canvas{cursor:grab}
   cv.addEventListener('pointermove', e => { if (!drag) return; [st.x, st.y] = at(e); draw(); });
   cv.addEventListener('pointerup', () => drag = false); cv.style.touchAction = 'none';
 
-  if (LINE >= 0) {
+  const customNow = () => ({ name: (nameEl.value || '').trim().slice(0, 12) || 'Mochi', font: st.font, color: st.color, x: Math.round(st.x), y: Math.round(st.y), size: +sizeEl.value, tilt: +tiltEl.value });
+  if (LINE >= 0 || FROM_ITEM) {     // one fixed item: no item picker, the save button sits right under the picture
     ['cats', 'thumbs'].forEach(id => document.getElementById(id).style.display = 'none');
+    [...document.querySelectorAll('.lbl')].find(l => l.textContent === 'Item').hidden = true;
+    document.getElementById('topActs').hidden = false;
+  }
+  if (FROM_ITEM) {
+    const back = 'product.html?id=' + encodeURIComponent(q.get('id'));
+    const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(customNow())); } catch (e) {}
+      try { window.pdTrack && pdTrack('name_keep', { id: q.get('id') }); } catch (e) {} location.href = back; };
+    document.getElementById('keep').onclick = keep;
+    const b = document.getElementById('save'); b.textContent = '✓ Save name & back to item'; b.onclick = keep;
+    document.getElementById('see').textContent = 'Back without saving'; document.getElementById('see').href = back;
+  } else if (LINE >= 0) {
+    document.getElementById('keep').textContent = '✓ Save name to my bag';
+    document.getElementById('keep').onclick = () => document.getElementById('save').click();
     [...document.querySelectorAll('.lbl')].find(l => l.textContent === 'Item').hidden = true;
     const b = document.getElementById('save'); b.textContent = 'Save name to my bag';
     document.getElementById('see').textContent = 'Back to bag'; document.getElementById('see').href = 'cart.html';
     b.onclick = () => { const bag = bagRead(); if (!bag[LINE]) { location.href = 'cart.html'; return; }
-      bag[LINE].custom = { name: (nameEl.value || '').trim().slice(0, 12) || 'Mochi', font: st.font, color: st.color, x: Math.round(st.x), y: Math.round(st.y), size: +sizeEl.value, tilt: +tiltEl.value };
+      bag[LINE].custom = customNow();
       try { localStorage.setItem('pd:bag', JSON.stringify(bag)); } catch (e) {}
       try { window.pdTrack && pdTrack('name_bag', { id: st.item && st.item.id }); } catch (e) {}
       location.href = 'cart.html'; };

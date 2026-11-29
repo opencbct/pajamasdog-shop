@@ -50,7 +50,7 @@
 </header>
 <main id="main" class="two"></main>
 <footer><a href="/" class="flogo" aria-label="PajamasDog home"><img src="img/logo2/bone.webp?v=5" alt="" aria-hidden="true"></a>Sold and shipped by PajamasDog. <a href="returns.html" style="text-decoration:underline">Shipping &amp; Returns</a> · <a href="privacy.html" style="text-decoration:underline">Privacy</a><br><small style="opacity:.6">As an Amazon Associate we earn from qualifying purchases. Some links to partner shops are affiliate links.</small></footer>
-<script src="shop.js?v=17"></script>
+<script src="shop.js?v=18"></script>
 <script src="welcome.js?v=2"></script>
 <script src="sizes_data.js?v=2"></script>
 <script src="sizes_extra.js?v=1"></script>
@@ -71,6 +71,9 @@
             : look ? `<img src="${look}" alt="${p.name}"><span class="tag mine">Similar pick</span>` : visualOf(p);
   const ci0 = Math.max(0, Math.min((p.colors||[]).length-1, +(q.get('c')||0)));
   const shop = shopName(p);
+  // 11-29 형님: a name saved on name.html for this item shows here and rides along into the bag
+  const NAMED = (() => { try { return JSON.parse(localStorage.getItem('pd:custom:' + p.id) || 'null'); } catch (e) { return null; } })();
+  const CUSTOM_BTN = `<a class="btn ghost" id="custom" href="name.html?id=${encodeURIComponent(p.id)}">${NAMED ? '✏️ Name: ' + String(NAMED.name).replace(/[<>&"]/g, '') + ' — edit' : '✏️ Custom — add your pet\'s name'}</a>`;
   const live = p.src && p.src!=='sample';
   main.innerHTML = `
     <div class="pic">${pic}${(tried||look||p.src==='pd')?'':`<span class="tag">${shopBadge(p.src||"sample", p.id, p.badge)}</span>`}</div>
@@ -82,7 +85,7 @@
       ${(p.sizes||[]).length ? `<div class="lbl2">Size</div><div class="sizes szs"></div>${p.cat==='pajamas' ? breedFitHTML(p) + sizeFinderHTML() : ''}` : ''}` : ''}
       <div class="ship">${p.src==='pd' ? 'Sold by PajamasDog. All sales final — <a href="returns.html" style="text-decoration:underline">Shipping &amp; Returns</a>.' : live ? `Sold, shipped and returned by ${shop}.` : 'Coming soon.'}${p.look && !look && !tried ? ' Photo shows a similar style.' : ''}</div>
       <div class="acts">
-        ${p.src==='pd' ? `<button class="btn" id="buy">${CHECKOUT_API ? 'Buy now' : 'Checkout opens soon'}</button>${CHECKOUT_API ? '<button class="btn ghost" id="bag">🛍 Add to bag</button><a class="btn ghost" id="custom" href="name.html?id=' + encodeURIComponent(p.id) + '">✏️ Custom — add your pet\'s name</a><button class="btn ghost" id="gift">🎁 Send it as a gift</button>' : ''}`
+        ${p.src==='pd' ? `<button class="btn" id="buy">${CHECKOUT_API ? 'Buy now' : 'Checkout opens soon'}</button>${CHECKOUT_API ? '<button class="btn ghost" id="bag">🛍 Add to bag</button>' + CUSTOM_BTN + '<button class="btn ghost" id="gift">🎁 Send it as a gift</button>' : ''}`
           : live ? `<a class="btn" href="${linkOf(p)}" rel="sponsored noopener" target="_blank">See it on ${shop}</a>` : ''}
       </div>
     </div>`;
@@ -120,7 +123,7 @@
   bindBreedFit(main, () => p, colorIdx, z => { size = z; drawSizes(); });
   main.querySelector('#buy')?.addEventListener('click', () => { if(!size && (p.sizes||[]).length){ main.querySelector('.sf')?.setAttribute('open',''); main.querySelector('.szs')?.scrollIntoView({block:'center', behavior:'smooth'}); return; } payDirect([{id:p.id, size, c:colorIdx()}]); });
   main.querySelector('#bag')?.addEventListener('click', e => { if(e.currentTarget.dataset.added){ location.href = 'cart.html'; return; } if(!size && (p.sizes||[]).length){ main.querySelector('.sf')?.setAttribute('open',''); main.querySelector('.szs')?.scrollIntoView({block:'center', behavior:'smooth'}); return; }
-    bagAdd({id:p.id, size, c:colorIdx()}); e.currentTarget.dataset.added = 1; e.currentTarget.textContent = '✓ Added · View bag'; });
+    bagAdd({id:p.id, size, c:colorIdx(), custom: NAMED || undefined}); e.currentTarget.dataset.added = 1; e.currentTarget.textContent = '✓ Added · View bag'; });
   // 11-26: gift wrap = online unboxing (gift.js). Size first, then the gift sheet.
   main.querySelector('#gift')?.addEventListener('click', async () => {
     if(!size && (p.sizes||[]).length){ main.querySelector('.sf')?.setAttribute('open',''); main.querySelector('.szs')?.scrollIntoView({block:'center', behavior:'smooth'}); return; }

@@ -184,7 +184,7 @@ if(PD_REF) document.addEventListener('DOMContentLoaded', () => {
 // Kept in this browser only (localStorage). Checkout still sends just ids/sizes; the server sets every price.
 const bagGet = () => { try { return JSON.parse(localStorage.getItem('pd:bag') || '[]'); } catch(e){ return []; } };
 const bagSet = b => { try { localStorage.setItem('pd:bag', JSON.stringify(b.slice(0, 20))); } catch(e){} bagBadge(); };
-function bagAdd(line){ const b = bagGet(); b.push({id: line.id, size: line.size || '', c: line.c || 0}); bagSet(b); }
+function bagAdd(line){ const b = bagGet(); b.push({id: line.id, size: line.size || '', c: line.c || 0, ...(line.custom ? {custom: line.custom} : {})}); bagSet(b); }
 function bagBadge(){
   const n = bagGet().length; let a = document.getElementById('bagBtn');
   if(!n){ a?.remove(); return; }
