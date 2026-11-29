@@ -172,6 +172,20 @@ if(PD_REF) document.addEventListener('DOMContentLoaded', () => {
   b.textContent = `🐾 Partner code ${PD_REF}: 10% off is added at checkout`;
   document.body.prepend(b);
 });
+// 11-29 형님: a bag (cart) like Amazon — add several items, see shipping + tax + total before paying.
+// Kept in this browser only (localStorage). Checkout still sends just ids/sizes; the server sets every price.
+const bagGet = () => { try { return JSON.parse(localStorage.getItem('pd:bag') || '[]'); } catch(e){ return []; } };
+const bagSet = b => { try { localStorage.setItem('pd:bag', JSON.stringify(b.slice(0, 20))); } catch(e){} bagBadge(); };
+function bagAdd(line){ const b = bagGet(); b.push({id: line.id, size: line.size || '', c: line.c || 0}); bagSet(b); }
+function bagBadge(){
+  const n = bagGet().length; let a = document.getElementById('bagBtn');
+  if(!n){ a?.remove(); return; }
+  if(!a){ a = document.createElement('a'); a.id = 'bagBtn'; a.href = 'cart.html'; a.setAttribute('aria-label', 'Your bag');
+    a.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:60;background:#ff3d7f;color:#fff;border-radius:999px;padding:12px 18px;font:400 15px/1 Nunito,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.4);text-decoration:none';
+    document.body.appendChild(a); }
+  a.textContent = `🛍 Bag · ${n}`;
+}
+document.addEventListener('DOMContentLoaded', () => { if(!/cart\.html/.test(location.pathname)) bagBadge(); });
 async function payDirect(lines, wrap='none', gift=null){
   if(!CHECKOUT_API){ alert('Checkout opens soon.'); return; }
   try { sessionStorage.setItem('pd:back', location.href); } catch(e){}   // Stripe "Back" -> studio.html -> back to this page

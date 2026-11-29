@@ -50,7 +50,7 @@
 </header>
 <main id="main" class="two"></main>
 <footer><a href="/" class="flogo" aria-label="PajamasDog home"><img src="img/logo2/logo3.png?v=6" alt="" aria-hidden="true"></a>Sold and shipped by PajamasDog. <a href="returns.html" style="text-decoration:underline">Shipping &amp; Returns</a> · <a href="privacy.html" style="text-decoration:underline">Privacy</a><br><small style="opacity:.6">As an Amazon Associate we earn from qualifying purchases. Some links to partner shops are affiliate links.</small></footer>
-<script src="shop.js?v=9"></script>
+<script src="shop.js?v=10"></script>
 <script src="welcome.js?v=2"></script>
 <script src="sizes_data.js?v=2"></script>
 <script src="sizes_extra.js?v=1"></script>
@@ -82,7 +82,7 @@
       ${(p.sizes||[]).length ? `<div class="lbl2">Size</div><div class="sizes szs"></div>${p.cat==='pajamas' ? breedFitHTML(p) + sizeFinderHTML() : ''}` : ''}` : ''}
       <div class="ship">${p.src==='pd' ? 'Sold by PajamasDog. All sales final — <a href="returns.html" style="text-decoration:underline">Shipping &amp; Returns</a>.' : live ? `Sold, shipped and returned by ${shop}.` : 'Coming soon.'}${p.look && !look && !tried ? ' Photo shows a similar style.' : ''}</div>
       <div class="acts">
-        ${p.src==='pd' ? `<button class="btn" id="buy">${CHECKOUT_API ? 'Buy now' : 'Checkout opens soon'}</button>${CHECKOUT_API ? '<button class="btn ghost" id="gift">🎁 Send it as a gift</button>' : ''}`
+        ${p.src==='pd' ? `<button class="btn" id="buy">${CHECKOUT_API ? 'Buy now' : 'Checkout opens soon'}</button>${CHECKOUT_API ? '<button class="btn ghost" id="bag">🛍 Add to bag</button><button class="btn ghost" id="gift">🎁 Send it as a gift</button>' : ''}`
           : live ? `<a class="btn" href="${linkOf(p)}" rel="sponsored noopener" target="_blank">See it on ${shop}</a>` : ''}
       </div>
     </div>`;
@@ -119,6 +119,8 @@
   bindSizeFinder(main, () => p, colorIdx, z => { size = z; drawSizes(); });
   bindBreedFit(main, () => p, colorIdx, z => { size = z; drawSizes(); });
   main.querySelector('#buy')?.addEventListener('click', () => { if(!size && (p.sizes||[]).length){ main.querySelector('.sf')?.setAttribute('open',''); main.querySelector('.szs')?.scrollIntoView({block:'center', behavior:'smooth'}); return; } payDirect([{id:p.id, size, c:colorIdx()}]); });
+  main.querySelector('#bag')?.addEventListener('click', e => { if(e.currentTarget.dataset.added){ location.href = 'cart.html'; return; } if(!size && (p.sizes||[]).length){ main.querySelector('.sf')?.setAttribute('open',''); main.querySelector('.szs')?.scrollIntoView({block:'center', behavior:'smooth'}); return; }
+    bagAdd({id:p.id, size, c:colorIdx()}); e.currentTarget.dataset.added = 1; e.currentTarget.textContent = '✓ Added · View bag'; });
   // 11-26: gift wrap = online unboxing (gift.js). Size first, then the gift sheet.
   main.querySelector('#gift')?.addEventListener('click', async () => {
     if(!size && (p.sizes||[]).length){ main.querySelector('.sf')?.setAttribute('open',''); main.querySelector('.szs')?.scrollIntoView({block:'center', behavior:'smooth'}); return; }

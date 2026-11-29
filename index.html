@@ -73,12 +73,16 @@ header nav{display:flex;gap:18px;font-size:15px}
 .hero .privacy.fine{font-size:10.5px;line-height:1.35;opacity:.62;max-width:520px;font-weight:300}
 .catc-row{padding:0 16px 8px}
 /* 11-29 형님: "Shop by" boxes — photo icon squares, smaller than product cards, one endless row drifting left */
-.shopby{padding:4px 16px 10px;gap:10px}
+.shopby{padding:16px 16px 14px;gap:12px}
 .row.shopby>.sb{flex:0 0 92px;}
 .sb{flex:0 0 92px;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;text-decoration:none;scroll-snap-align:start}
 .sb i{display:block;width:92px;height:92px;border-radius:22px;background:#2a2636 center/cover no-repeat;box-shadow:0 4px 14px rgba(0,0,0,.35);position:relative;overflow:hidden}
 .sb i.ic{display:flex;align-items:center;justify-content:center;font-size:40px;font-style:normal;background:linear-gradient(140deg,var(--a),var(--b))}
 .sb span{font-size:13px;font-weight:300;letter-spacing:.2px;white-space:nowrap}
+.sb i{transition:transform .35s ease,box-shadow .35s ease}
+.sb:hover i{transform:translateY(-4px) scale(1.06)}
+.sb.on i{transform:scale(1.18);box-shadow:0 14px 30px rgba(255,61,127,.45)}
+.sb.on span{opacity:1;font-weight:400}
 @media(min-width:900px){.row.shopby>.sb{flex-basis:112px}.sb i{width:112px;height:112px}}
 .catc{position:relative;flex:0 0 38%;aspect-ratio:1;border-radius:20px;overflow:hidden;background:#353049 center/cover;scroll-snap-align:start;display:flex;align-items:flex-end;color:#fff}
 .catc::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(20,14,30,.82))}
@@ -217,7 +221,7 @@ footer .flogo img{width:100%;height:auto;display:block}
 })();
 </script>
 <div class="sec" id="shopby" style="padding-top:14px">
-  <div class="row shopby"><a class="sb" href="#shop" data-go="dogs"><i style="background-image:url('img/p/pajama_bichon.webp?v=2')"></i><span>Dogs</span></a><a class="sb" href="#shop" data-go="cats"><i style="background-image:url('img/cj/pd23.webp')"></i><span>Cats</span></a><a class="sb" href="#shop" data-go="luxury"><i style="background-image:url('img/p/tophat.webp')"></i><span>Luxury</span></a><a class="sb" href="#shop" data-go="trend"><i style="background-image:url('img/p/pom_sweater.webp')"></i><span>Trending</span></a><a class="sb" href="#shop" data-go="glove"><i style="background-image:url('img/cj/cj-CA087DF3.webp')"></i><span>Gloves & boots</span></a><a class="sb" href="#shop" data-go="bowl"><i style="background-image:url('img/p/paw_bowls.webp')"></i><span>Bowls</span></a><a class="sb" href="#shop" data-go="leash"><i style="background-image:url('img/p/leash_jack.webp')"></i><span>Leashes</span></a><a class="sb" href="#shop" data-go="custom"><i class="ic" style="--a:#c9a227;--b:#6b3d2f">🏷️</i><span>Custom name</span></a></div>
+  <div class="row shopby"><a class="sb" href="#shop" data-go="dogs"><i style="background-image:url('img/p/pajama_bichon.webp?v=2')"></i><span>Dogs</span></a><a class="sb" href="#shop" data-go="cats"><i style="background-image:url('img/p/cat_white.webp')"></i><span>Cats</span></a><a class="sb" href="#shop" data-go="luxury"><i style="background-image:url('img/p/tophat.webp')"></i><span>Luxury</span></a><a class="sb" href="#shop" data-go="trend"><i style="background-image:url('img/cj/cj-75807232.webp')"></i><span>Trending</span></a><a class="sb" href="#shop" data-go="glove"><i style="background-image:url('img/cj/cj-CA087DF3.webp')"></i><span>Gloves & boots</span></a><a class="sb" href="#shop" data-go="bowl"><i style="background-image:url('img/p/paw_bowls.webp')"></i><span>Bowls</span></a><a class="sb" href="#shop" data-go="leash"><i style="background-image:url('img/p/leash_jack.webp')"></i><span>Leashes</span></a><a class="sb" href="#shop" data-go="custom"><i style="background-image:url('img/p/custom_print.webp')"></i><span>Custom</span></a></div>
 </div>
 
 <div class="sec" id="fun">
@@ -267,7 +271,7 @@ footer .flogo img{width:100%;height:auto;display:block}
     <button class="chip" data-k="trend">Trending</button>
     <button class="chip" data-k="glove">Gloves &amp; boots</button>
     <button class="chip" data-k="leash">Leashes</button>
-    <button class="chip" data-k="custom">Custom name</button>
+    <button class="chip" data-k="custom">Custom</button>
   </div>
   <div class="grid" id="grid"></div>
   <div id="more" class="more">Loading more…</div>
@@ -278,7 +282,7 @@ footer .flogo img{width:100%;height:auto;display:block}
 
 <footer><a href="/" class="flogo" aria-label="PajamasDog home"><img src="img/logo2/logo3.png?v=6" alt="" aria-hidden="true"></a>🐾 Pet creators: <a href="partners.html" style="text-decoration:underline">earn 15% as a PajamasDog partner</a><br><br>Sold and shipped by PajamasDog. <a href="returns.html" style="text-decoration:underline">Shipping &amp; Returns</a> · <a href="privacy.html" style="text-decoration:underline">Privacy</a><br><br>© 2026 PajamasDog<br><small style="opacity:.6">As an Amazon Associate we earn from qualifying purchases. Some links to partner shops are affiliate links.</small></footer>
 
-<script src="shop.js?v=9"></script>
+<script src="shop.js?v=10"></script>
 <script src="welcome.js?v=2"></script>
 <script>
 // ---- Product source -------------------------------------------------------
@@ -445,6 +449,20 @@ document.addEventListener('click', e => { const a = e.target.closest('[data-go]'
         k.style.transform = `translateX(${(dir * p * Math.min(60, innerWidth * .06)).toFixed(1)}px)`; } }
   };
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(tick); } }, { passive: true });
+})();
+</script>
+<script>
+// 11-29 형님: as the Shop-by boxes drift left, the one passing the middle pops up bigger (hover does it by hand)
+(() => {
+  const row = document.querySelector('.row.shopby'); if (!row) return; let cur = null;
+  const tick = () => {
+    const mid = innerWidth / 2; let best = null, bd = 1e9;
+    for (const a of row.querySelectorAll('.sb')) { const b = a.getBoundingClientRect(); const dx = Math.abs(b.left + b.width / 2 - mid); if (dx < bd) { bd = dx; best = a; } }
+    if (bd > 70) best = null;
+    if (best !== cur) { cur?.classList.remove('on'); best?.classList.add('on'); cur = best; }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
 })();
 </script>
 </body>
