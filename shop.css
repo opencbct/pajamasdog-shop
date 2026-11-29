@@ -31,3 +31,7 @@ header .hlogo.hv{height:74px;width:auto;display:block}
 @media(max-width:600px){header .hlogo.hv{height:56px}}
 footer .flogo{display:block;width:220px;margin:0 auto 14px}
 footer .flogo img{width:100%;height:auto;display:block}
+
+/* 11-29 형님: bone-sweep animated logo in every header/footer (img/logo2/bone.webp, tools/logo_bone_anim.py) */
+header .hlogo.bone{width:220px;height:auto!important}
+@media(max-width:600px){header .hlogo.bone{width:170px}}

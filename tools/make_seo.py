@@ -66,7 +66,7 @@ main{{max-width:880px;margin:0 auto;padding:16px}}header a{{color:#fff;text-deco
 nav a{{color:#9ecbff;margin-right:12px}}</style>
 <script defer src="/track.js?v=1"></script>
 </head><body><main>
-<header><a href="/?src=seo"><img src="/img/logo2/logo3.png" alt="PajamasDog"></a></header>
+<header><a href="/?src=seo"><img src="/img/logo2/bone.webp?v=1" alt="PajamasDog" style="width:200px;height:auto"></a></header>
 <div class="two"><img src="{e(img)}" alt="{e(name)}" width="600" height="600">
 <div><p class="m">{e(cat)} · for {pet}</p><h1>{e(name)}</h1>
 <div class="price">${price}</div>
