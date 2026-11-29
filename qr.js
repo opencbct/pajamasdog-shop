@@ -24,7 +24,7 @@ async function brandQR(url, px = 640, logoFrac = 0.5) {
     rr(x, y, 7 * cell, cell * 1.6, INK); rr(x + cell, y + cell, 5 * cell, cell * 1.1, '#fff'); rr(x + 2 * cell, y + 2 * cell, 3 * cell, cell * .8, INK);
   }
   // Logo: clear a halo around its shape, then draw it.
-  const logo = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'img/logo2/ink.png'; });
+  const logo = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'img/logo2/ink.png?v=4'; });
   const lw = Math.round(W * logoFrac), lh = Math.round(lw * logo.height / logo.width), lx = (W - lw) / 2, ly = (W - lh) / 2;
   const halo = Math.max(3, Math.round(cell * 0.9));
   const m = document.createElement('canvas'); m.width = W; m.height = W; const mg = m.getContext('2d');
