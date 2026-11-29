@@ -39,19 +39,19 @@ JS = """<script>
     list.innerHTML = rows.map(({l, i, p}) => {
       if(!p) return '';
       const price = priceSync(P, p, l.c, l.size) ?? p.price; sub += price;
-      const cf = l.custom ? CUSTOM_FEE : 0; cust += cf;
+      const cf = (l.custom && p.custom_required) ? (p.custom_fee || 0) : 0; cust += cf;
       const money = v => v ? '$' + v.toFixed(2) : '$0.00';
       const color = (p.colors||[])[l.c] || '';
       return `<div class="ln"><a href="product.html?id=${encodeURIComponent(p.id)}">${p.img?`<img src="${p.img}" alt="">`:'<img alt="">'}</a>
         <div><b>${p.name}</b><small>${[color, l.size].filter(Boolean).join(' · ')}</small>
-        ${l.custom ? `<small style="opacity:.9;color:#77c7e3">✏️ Name: <b style="display:inline">${String(l.custom.name).replace(/[<>&"]/g,'')}</b> · preview only — name printing opens soon</small>` : ''}<br>
+        ${l.custom ? `<small style="opacity:.9;color:#77c7e3">✏️ Name: <b style="display:inline">${String(l.custom.name).replace(/[<>&"]/g,'')}</b> · ${p.custom_required ? 'made into the item' : 'preview only'}</small>` : ''}<br>
         <a class="cbtn" href="name.html?id=${encodeURIComponent(p.id)}&line=${i}">${l.custom ? '✏️ Edit name' : '✏️ Custom name'}</a> · <button data-del="${i}">Remove</button></div>
         <div class="pr">$${(price + cf).toFixed(2)}</div>
-        <div class="brk"><span>Item</span><span>${money(price)}</span><span>Custom name</span><span>${l.custom ? (cf ? money(cf) : 'free preview') : '—'}</span><span>Shipping</span><span>Free</span><span>Tax</span><span>$0.00</span><span>Subtotal</span><span>${money(price + cf + SHIP + TAX)}</span></div></div>`;
+        <div class="brk"><span>Item</span><span>${money(price)}</span><span>Custom name</span><span>${l.custom ? (cf ? money(cf) : 'free preview') : (p.custom_required ? 'add a name' : '—')}</span><span>Shipping</span><span>Free</span><span>Tax</span><span>$0.00</span><span>Subtotal</span><span>${money(price + cf + SHIP + TAX)}</span></div></div>`;
     }).join('');
     sum.innerHTML = `<div class="sum">
       <div><span>Items (${bag.length})</span><span>$${sub.toFixed(2)}</span></div>
-      <div><span>Custom names<small>${cust ? '' : 'preview only — name printing opens soon'}</small></span><span>$${cust.toFixed(2)}</span></div>
+      <div><span>Custom names<small>${cust ? 'made in the USA · AI picture after you order' : 'preview only on these items'}</small></span><span>$${cust.toFixed(2)}</span></div>
       <div><span>Shipping<small>US 7–12 days · Canada 7–15 days · tracking by e-mail</small></span><span>Free</span></div>
       <div><span>Sales tax</span><span>$0.00</span></div>
       <div><span>Discount<small>WELCOME10 or partner code — enter it on the next page</small></span><span>at checkout</span></div>
@@ -61,7 +61,7 @@ JS = """<script>
     document.getElementById('pay').onclick = () => payDirect(bagGet());
   };
   // 11-29 형님: lines with a saved name show the photo with the name on it
-  const decorate = () => bagGet().forEach((l, i) => { if (!l.custom) return; const a = list.querySelectorAll('.ln')[i]?.querySelector('a img'); if (!a) return;
+  const decorate = () => bagGet().forEach((l, i) => { if (!l.custom || /^pf-/.test(l.id)) return; const a = list.querySelectorAll('.ln')[i]?.querySelector('a img'); if (!a) return;
     namedPreview(a.getAttribute('src'), l.custom, 240).then(cv => { if (cv) { cv.style.cssText = 'width:76px;height:76px;border-radius:14px;display:block'; a.replaceWith(cv); } }); });
   const _draw = draw; draw = async () => { await _draw(); decorate(); };
   list.addEventListener('click', e => { const b = e.target.closest('[data-del]'); if(!b) return; const bag = bagGet(); bag.splice(+b.dataset.del, 1); bagSet(bag); draw(); });

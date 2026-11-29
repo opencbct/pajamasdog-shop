@@ -62,7 +62,7 @@ async function getProducts(cat, page){
   if(DEMO && list.length){ const out=[]; for(let i=0;i<PAGE_SIZE;i++){ const p=list[(page*PAGE_SIZE+i)%list.length]; out.push({...p,id:p.id+'-'+page+'-'+i}); } return page<20?out:[]; }
   // 형님 11-25: our own items (Buy now, no leaving the site) always first; partner/Amazon items go to the back.
   // 11-25: "most popular first": our picks (pd-*) first, then what most shops carry.
-  const rank = cat==='luxury' ? p => p.price : p => /^pd-/.test(p.id) ? 1e9 : (p.cat==='pajamas' ? 1e6 : 0) + (p.pop || 0);   // clothes before gear; luxury = priciest first
+  const rank = cat==='luxury' ? p => p.price : p => /^pf-/.test(p.id) ? 2e9 : /^pd-/.test(p.id) ? 1e9 : (p.cat==='pajamas' ? 1e6 : 0) + (p.pop || 0);   // clothes before gear; luxury = priciest first
   list = list.filter(p => p.src==='pd').sort((a,b) => rank(b) - rank(a)).concat(list.filter(p => p.src!=='pd'));
   return list.slice(page*PAGE_SIZE, (page+1)*PAGE_SIZE);
 }
@@ -208,6 +208,19 @@ function namedPreview(src, c, px = 600) {
     im.src = src;
   });
 }
+// 11-29: print file for a Printify custom item — the name centred in the item's print area.
+// engrave = black on transparent (laser); bandana = full sky-blue cloth with the name; hoodie = name only.
+async function printDesign(p, c) {
+  try { await NAME_FONTS_READY; await document.fonts?.load(`${(NAME_FONTS[c.font]||NAME_FONTS.script)[0]} 80px "${(NAME_FONTS[c.font]||NAME_FONTS.script)[1]}"`); } catch (e) {}
+  const [W, H] = (p.pf && p.pf.area) || [1200, 1200]; const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  const engrave = p.pf && p.pf.how === 'engrave', cloth = /bandana/i.test(p.id);
+  if (cloth) { x.fillStyle = '#77c7e3'; x.fillRect(0, 0, W, H); }
+  const [w, fam] = NAME_FONTS[c.font] || NAME_FONTS.script; let size = Math.round(H * (cloth ? .42 : .3));
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  do { x.font = `${w} ${size}px "${fam}"`; size -= 8; } while (x.measureText(c.name).width > W * .82 && size > 40);
+  x.fillStyle = engrave ? '#000' : (c.color || '#ffffff'); x.fillText(c.name, W / 2, H * (cloth ? .42 : .5));
+  return cv.toDataURL('image/png');
+}
 // 11-29 형님: a bag (cart) like Amazon — add several items, see shipping + tax + total before paying.
 // Kept in this browser only (localStorage). Checkout still sends just ids/sizes; the server sets every price.
 const bagGet = () => { try { return JSON.parse(localStorage.getItem('pd:bag') || '[]'); } catch(e){ return []; } };
@@ -226,8 +239,18 @@ async function payDirect(lines, wrap='none', gift=null){
   if(!CHECKOUT_API){ alert('Checkout opens soon.'); return; }
   try { sessionStorage.setItem('pd:back', location.href); } catch(e){}   // Stripe "Back" -> studio.html -> back to this page
   try { window.pdTrack && pdTrack('checkout', {n: lines.length, id: lines[0]&&lines[0].id}); } catch(e){}
+  // 11-29: custom-name items (Printify) need the name + the print file, drawn here with the same fonts the buyer saw.
+  const items = [];
+  for (const l of lines) {
+    const p = await getProduct(l.id); const it = {id:l.id, size:l.size||'', c:l.c||0, qty:1};
+    if (p && p.custom_required) {
+      if (!l.custom || !l.custom.name) { alert(`Add your pet's name for ${p.name} first.`); location.href = `name.html?id=${encodeURIComponent(p.id)}`; return; }
+      it.custom = {name: l.custom.name, font: l.custom.font, color: l.custom.color}; it.design = await printDesign(p, l.custom);
+    }
+    items.push(it);
+  }
   const r = await fetch(CHECKOUT_API.replace(/\/$/,'')+'/checkout', {method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({items: lines.map(l => ({id:l.id, size:l.size||'', c:l.c||0, qty:1})), wrap, gift, ref: PD_REF})});
+    body: JSON.stringify({items, wrap, gift, ref: PD_REF})});
   const j = await r.json(); if(j.url) location.href = j.url; else alert(j.error || 'Checkout failed. Please try again.');
 }
 

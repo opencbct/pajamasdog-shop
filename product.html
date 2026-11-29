@@ -53,7 +53,7 @@
 </header>
 <main id="main" class="two"></main>
 <footer><a href="/" class="flogo" aria-label="PajamasDog home"><img src="img/logo2/bone.webp?v=5" alt="" aria-hidden="true"></a>Sold and shipped by PajamasDog. <a href="returns.html" style="text-decoration:underline">Shipping &amp; Returns</a> · <a href="privacy.html" style="text-decoration:underline">Privacy</a><br><small style="opacity:.6">As an Amazon Associate we earn from qualifying purchases. Some links to partner shops are affiliate links.</small></footer>
-<script src="shop.js?v=20"></script>
+<script src="shop.js?v=22"></script>
 <script src="welcome.js?v=2"></script>
 <script src="sizes_data.js?v=2"></script>
 <script src="sizes_extra.js?v=1"></script>
@@ -86,7 +86,7 @@
     <div class="info">
       <h1>${p.name}</h1>
       <p>${p.note||''}</p>
-      ${p.src==='pd' ? `<div class="price"><span id="pr">${p.price_max>p.price?'<small style="margin:0 4px 0 0">from</small>':''}$${p.price.toFixed(2)}</span> <small>Free shipping · US 7–12 days · Canada 7–15 days</small></div>${p.pop>=100?`<p class="hot2">🔥 Carried by ${p.pop.toLocaleString('en-US')} pet shops worldwide</p>`:''}
+      ${p.src==='pd' ? `<div class="price"><span id="pr">${p.price_max>p.price?'<small style="margin:0 4px 0 0">from</small>':''}$${p.price.toFixed(2)}</span>${p.custom_required ? ` <small style="color:#77c7e3;opacity:1">+ $${p.custom_fee.toFixed(2)} custom name</small>` : ''} <small>Free shipping · US 7–12 days · Canada 7–15 days</small></div>${p.pop>=100?`<p class="hot2">🔥 Carried by ${p.pop.toLocaleString('en-US')} pet shops worldwide</p>`:''}
       ${(p.colors||[]).length>1 ? `<div class="lbl2">Color</div><div class="sizes cols">${p.colors.map((c,i)=>`<button class="chip${i===ci0?' on':''}" data-c="${i}">${c}</button>`).join('')}</div>` : ''}
       ${(p.sizes||[]).length ? `<div class="lbl2">Size</div><div class="sizes szs"></div>${p.cat==='pajamas' ? breedFitHTML(p) + sizeFinderHTML() : ''}` : ''}` : ''}
       <div class="ship">${p.src==='pd' ? 'Sold by PajamasDog. All sales final — <a href="returns.html" style="text-decoration:underline">Shipping &amp; Returns</a>.' : live ? `Sold, shipped and returned by ${shop}.` : 'Coming soon.'}${p.look && !look && !tried ? ' Photo shows a similar style.' : ''}</div>
@@ -114,7 +114,7 @@
         .catch(() => document.getElementById('aiwait')?.remove());
     }
   }
-  if (NAMED && p.img && !tried) namedPreview(p.img, NAMED, 900).then(cv => { const im = main.querySelector('.pic img'); if (cv && im) { cv.style.cssText = 'width:100%;aspect-ratio:1/1;display:block'; im.replaceWith(cv); } });
+  if (NAMED && p.img && !tried && !p.custom_required) namedPreview(p.img, NAMED, 900).then(cv => { const im = main.querySelector('.pic img'); if (cv && im) { cv.style.cssText = 'width:100%;aspect-ratio:1/1;display:block'; im.replaceWith(cv); } });
   // Item -> color -> size: sizes shown are the ones in stock for the chosen color.
   const colorIdx = () => +(main.querySelector('.cols .on')?.dataset.c || 0);
   let size = q.get('size') || '';
@@ -147,10 +147,11 @@
   main.querySelector('.szs')?.addEventListener('click', e => { const b = e.target.closest('.chip'); if(!b || b.disabled) return; size = b.dataset.z; drawSizes(); });
   bindSizeFinder(main, () => p, colorIdx, z => { size = z; drawSizes(); });
   bindBreedFit(main, () => p, colorIdx, z => { size = z; drawSizes(); });
-  main.querySelector('#buy')?.addEventListener('click', () => { if(!size && (p.sizes||[]).length){ main.querySelector('.sf')?.setAttribute('open',''); main.querySelector('.szs')?.scrollIntoView({block:'center', behavior:'smooth'}); return; } payDirect([{id:p.id, size, c:colorIdx()}]); });
+  main.querySelector('#buy')?.addEventListener('click', () => { if(!size && (p.sizes||[]).length){ main.querySelector('.sf')?.setAttribute('open',''); main.querySelector('.szs')?.scrollIntoView({block:'center', behavior:'smooth'}); return; } if(p.custom_required && !NAMED){ location.href = 'name.html?id=' + encodeURIComponent(p.id); return; } payDirect([{id:p.id, size, c:colorIdx(), custom: NAMED || undefined}]); });
   main.querySelector('#bag')?.addEventListener('click', e => { if(e.currentTarget.dataset.added){ location.href = 'cart.html'; return; } if(!size && (p.sizes||[]).length){ main.querySelector('.sf')?.setAttribute('open',''); main.querySelector('.szs')?.scrollIntoView({block:'center', behavior:'smooth'}); return; }
-    bagAdd({id:p.id, size, c:colorIdx(), custom: NAMED || undefined}); e.currentTarget.dataset.added = 1; e.currentTarget.textContent = '✓ Added · View bag'; });
+    if(p.custom_required && !NAMED){ location.href = 'name.html?id=' + encodeURIComponent(p.id); return; } bagAdd({id:p.id, size, c:colorIdx(), custom: NAMED || undefined}); e.currentTarget.dataset.added = 1; e.currentTarget.textContent = '✓ Added · View bag'; });
   // 11-26: gift wrap = online unboxing (gift.js). Size first, then the gift sheet.
+  if (q.get('gift')) setTimeout(() => main.querySelector('#gift')?.scrollIntoView({block:'center', behavior:'smooth'}), 300);   // 11-29: 🎁 on a card lands here
   main.querySelector('#gift')?.addEventListener('click', async () => {
     if(!size && (p.sizes||[]).length){ main.querySelector('.sf')?.setAttribute('open',''); main.querySelector('.szs')?.scrollIntoView({block:'center', behavior:'smooth'}); return; }
     const P = await PRICES, v = priceSync(P, p, colorIdx(), size) || p.price;

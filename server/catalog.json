@@ -21591,6 +21591,190 @@
     "Sky Blue Reflective": 1799,
     "Sky Blue Three Lines": 1799
    }
+  },
+  "pf-tag": {
+   "name": "Custom Engraved Name Tag",
+   "price": 1999,
+   "colors": [
+    "Circle Black",
+    "Circle Blue",
+    "Circle Silver",
+    "Circle Red",
+    "Circle Pink",
+    "Heart Black",
+    "Heart Blue",
+    "Heart Silver",
+    "Heart Red",
+    "Heart Pink",
+    "Bone Black",
+    "Bone Blue",
+    "Bone Silver",
+    "Bone Red",
+    "Bone Pink"
+   ],
+   "sizes": [],
+   "variants": {
+    "Circle Black": 397011,
+    "Circle Blue": 397012,
+    "Circle Silver": 397013,
+    "Circle Red": 397014,
+    "Circle Pink": 397015,
+    "Heart Black": 397016,
+    "Heart Blue": 397017,
+    "Heart Silver": 397018,
+    "Heart Red": 397019,
+    "Heart Pink": 397020,
+    "Bone Black": 397021,
+    "Bone Blue": 397022,
+    "Bone Silver": 397023,
+    "Bone Red": 397024,
+    "Bone Pink": 397025
+   },
+   "vprice": {
+    "Circle Black": 1999,
+    "Circle Blue": 1999,
+    "Circle Silver": 1999,
+    "Circle Red": 1999,
+    "Circle Pink": 1999,
+    "Heart Black": 1999,
+    "Heart Blue": 1999,
+    "Heart Silver": 1999,
+    "Heart Red": 1999,
+    "Heart Pink": 1999,
+    "Bone Black": 1999,
+    "Bone Blue": 1999,
+    "Bone Silver": 1999,
+    "Bone Red": 1999,
+    "Bone Pink": 1999
+   },
+   "custom_fee": 799,
+   "custom_required": true,
+   "pf": {
+    "blueprint": 10674,
+    "provider": 99,
+    "position": "front",
+    "area": [
+     756,
+     907
+    ],
+    "how": "engrave"
+   }
+  },
+  "pf-bandana": {
+   "name": "Custom Name Bandana",
+   "price": 2199,
+   "colors": [
+    "Sky Blue"
+   ],
+   "sizes": [
+    "S",
+    "M",
+    "XL"
+   ],
+   "variants": {
+    "Sky Blue-S": 115222,
+    "Sky Blue-M": 115223,
+    "Sky Blue-XL": 115225
+   },
+   "vprice": {
+    "Sky Blue-S": 2199,
+    "Sky Blue-M": 2199,
+    "Sky Blue-XL": 2499
+   },
+   "custom_fee": 799,
+   "custom_required": true,
+   "pf": {
+    "blueprint": 1672,
+    "provider": 99,
+    "position": "front",
+    "area": [
+     2175,
+     1237
+    ],
+    "how": "print"
+   }
+  },
+  "pf-hoodie": {
+   "name": "Custom Name Pet Hoodie",
+   "price": 5999,
+   "colors": [
+    "Black",
+    "Grey",
+    "Navy",
+    "Pink"
+   ],
+   "sizes": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "2XL"
+   ],
+   "variants": {
+    "Black-2XL": 399941,
+    "Black-L": 399942,
+    "Black-M": 399943,
+    "Black-S": 399944,
+    "Black-XL": 399945,
+    "Black-XS": 399946,
+    "Grey-2XL": 399947,
+    "Grey-L": 399948,
+    "Grey-M": 399949,
+    "Grey-S": 399950,
+    "Grey-XL": 399951,
+    "Grey-XS": 399952,
+    "Navy-2XL": 399953,
+    "Navy-L": 399954,
+    "Navy-M": 399955,
+    "Navy-S": 399956,
+    "Navy-XL": 399957,
+    "Navy-XS": 399958,
+    "Pink-2XL": 399959,
+    "Pink-L": 399960,
+    "Pink-M": 399961,
+    "Pink-S": 399962,
+    "Pink-XL": 399963,
+    "Pink-XS": 399964
+   },
+   "vprice": {
+    "Black-2XL": 6999,
+    "Black-L": 5999,
+    "Black-M": 5999,
+    "Black-S": 5999,
+    "Black-XL": 6999,
+    "Black-XS": 5999,
+    "Grey-2XL": 6999,
+    "Grey-L": 5999,
+    "Grey-M": 5999,
+    "Grey-S": 5999,
+    "Grey-XL": 6999,
+    "Grey-XS": 5999,
+    "Navy-2XL": 6999,
+    "Navy-L": 5999,
+    "Navy-M": 5999,
+    "Navy-S": 5999,
+    "Navy-XL": 6999,
+    "Navy-XS": 5999,
+    "Pink-2XL": 6999,
+    "Pink-L": 5999,
+    "Pink-M": 5999,
+    "Pink-S": 5999,
+    "Pink-XL": 6999,
+    "Pink-XS": 5999
+   },
+   "custom_fee": 999,
+   "custom_required": true,
+   "pf": {
+    "blueprint": 10741,
+    "provider": 99,
+    "position": "back_dtg",
+    "area": [
+     2126,
+     2717
+    ],
+    "how": "print"
+   }
   }
  },
  "wraps": {

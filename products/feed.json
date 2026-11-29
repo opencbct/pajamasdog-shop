@@ -1,5 +1,120 @@
 [
  {
+  "id": "pf-hoodie",
+  "src": "pd",
+  "cat": "pajamas",
+  "name": "Custom Name Pet Hoodie",
+  "note": "Your pet's name printed on the back · 4 colors · XS–2XL · made in the USA",
+  "img": "img/pf/hoodie_black.webp",
+  "price": 59.99,
+  "sizes": [
+   "XS",
+   "S",
+   "M",
+   "L",
+   "XL",
+   "2XL"
+  ],
+  "colors": [
+   "Black",
+   "Grey",
+   "Navy",
+   "Pink"
+  ],
+  "tags": [
+   "custom",
+   "hoodie",
+   "tops"
+  ],
+  "pop": 0,
+  "custom_fee": 9.99,
+  "custom_required": true,
+  "pf": {
+   "area": [
+    2126,
+    2717
+   ],
+   "how": "print"
+  },
+  "badge": "NEW"
+ },
+ {
+  "id": "pf-bandana",
+  "src": "pd",
+  "cat": "acc",
+  "name": "Custom Name Bandana",
+  "note": "Your pet's name printed big · clip-on collar · made in the USA",
+  "img": "img/pf/bandana.webp",
+  "price": 21.99,
+  "sizes": [
+   "S",
+   "M",
+   "XL"
+  ],
+  "colors": [
+   "Sky Blue"
+  ],
+  "tags": [
+   "custom",
+   "scarf",
+   "bandana"
+  ],
+  "pop": 0,
+  "custom_fee": 7.99,
+  "custom_required": true,
+  "pf": {
+   "area": [
+    2175,
+    1237
+   ],
+   "how": "print"
+  },
+  "badge": "NEW"
+ },
+ {
+  "id": "pf-tag",
+  "src": "pd",
+  "cat": "acc",
+  "name": "Custom Engraved Name Tag",
+  "note": "Your pet's name laser-engraved · 3 shapes · 5 colors · made in the USA",
+  "img": "img/pf/tag_bone.webp",
+  "price": 19.99,
+  "sizes": [],
+  "colors": [
+   "Circle Black",
+   "Circle Blue",
+   "Circle Silver",
+   "Circle Red",
+   "Circle Pink",
+   "Heart Black",
+   "Heart Blue",
+   "Heart Silver",
+   "Heart Red",
+   "Heart Pink",
+   "Bone Black",
+   "Bone Blue",
+   "Bone Silver",
+   "Bone Red",
+   "Bone Pink"
+  ],
+  "tags": [
+   "custom",
+   "tag",
+   "collar"
+  ],
+  "pop": 0,
+  "custom_fee": 7.99,
+  "custom_required": true,
+  "pf": {
+   "area": [
+    756,
+    907
+   ],
+   "how": "engrave"
+  },
+  "badge": "NEW"
+ },
+ {
   "id": "pd-01",
   "src": "pd",
   "cat": "pajamas",

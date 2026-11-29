@@ -57,6 +57,21 @@ async function createCheckout(req) {
     form.append(`line_items[${n}][quantity]`, String(qty));
     form.append(`metadata[item_${n}]`, `${it.id}|${size}|${qty}|${vkey || ''}`);
     n++;
+    // 11-29 형님 "제품 / 커스텀 / 포장에서 남기고": a custom name is its own line (Printify items only — we can really make those).
+    if (p.custom_required) {
+      const name = String(it.custom?.name || '').replace(/[^\p{L}\p{N} .'&-]/gu, '').trim().slice(0, 12);
+      if (!name) return json(400, { error: `Add your pet's name for ${p.name}` });
+      const design = String(it.design || '');
+      if (!/^data:image\/png;base64,/.test(design) || design.length > 4_000_000) return json(400, { error: 'Name picture missing. Please try again.' });
+      const up = await pfUpload(`${it.id}-${Date.now()}.png`, design.split(',')[1]);
+      if (!up?.id) return json(502, { error: 'Could not prepare the name. Please try again.' });
+      form.append(`line_items[${n}][price_data][currency]`, CATALOG.currency);
+      form.append(`line_items[${n}][price_data][unit_amount]`, String(p.custom_fee));
+      form.append(`line_items[${n}][price_data][product_data][name]`, `Custom name "${name}" · ${p.name} (AI preview + personalised making)`);
+      form.append(`line_items[${n}][quantity]`, String(qty));
+      form.append(`metadata[name_${n - 1}]`, `${name}|${up.id}|${String(it.custom?.font || '').slice(0, 10)}|${String(it.custom?.color || '').slice(0, 8)}`);
+      n++;
+    }
   }
   if (!n) return json(400, { error: 'Cart is empty' });
   if (gift?.price) {
@@ -138,6 +153,7 @@ async function placeCjOrder(session) {
   const a = ship.address || {};
   const products = Object.entries(session.metadata || {}).filter(([k]) => k.startsWith('item_')).map(([, v]) => {
     const [id, , qty, vkey] = v.split('|'); const p = CATALOG.items[id] || {};
+    if (p.pf) return {};                                           // Printify item: made by placePrintifyOrder
     return { vid: (vkey && p.variants?.[vkey]) || p.cj_vid, quantity: +qty };
   }).filter(p => p.vid);
   if (!products.length) return { skipped: 'no CJ variants mapped yet' };
@@ -192,15 +208,51 @@ export const handler = async (event) => {
       const r = await helpRequest(JSON.parse(raw || '{}'), cjStatusOf);
       return json(r.status, r.ok ? { ok: true, message: r.message } : { error: r.error });
     }
+    if (path.endsWith('/paid-name')) {
+      // 11-29: the AI Lambda asks "is this a paid order line with this name?" before spending on an AI picture.
+      const q = new URLSearchParams(event.rawQueryString || ''); const sid = q.get('s') || '';
+      if (!/^cs_(live|test)_[A-Za-z0-9]+$/.test(sid)) return json(200, { ok: false });
+      const ss = await (await STRIPE(`checkout/sessions/${sid}`)).json();
+      const md = ss.metadata || {};
+      const ok = ss.payment_status === 'paid' && Object.entries(md).some(([k, v]) => k.startsWith('item_') && v.split('|')[0] === q.get('id')
+        && Object.entries(md).some(([k2, v2]) => k2 === 'name_' + k.slice(5) && v2.split('|')[0] === q.get('n')));
+      return json(200, { ok });
+    }
     if (path.endsWith('/webhook')) {
       if (!verifyStripe(raw, event.headers?.['stripe-signature'])) return json(400, { error: 'bad signature' });
       const ev = JSON.parse(raw);
       // Only paid sessions become CJ orders. CJ order number = Stripe session id, so a retried webhook can't double-order.
       // The CJ order is created unpaid: 형님 pays it in CJ (wallet) until we trust the flow.
       if (ev.type === 'checkout.session.completed' && ev.data.object.payment_status === 'paid' && ev.data.object.metadata?.kind !== 'pack') { const r = await placeCjOrder(ev.data.object); console.log('CJ order', JSON.stringify(r));
+        try { const pf = await placePrintifyOrder(ev.data.object); if (pf) console.log('PF order', JSON.stringify(pf)); } catch (e) { console.error('PF order', e); }
         try { await orderMails(ev.data.object, r); } catch (e) { console.error('order mail', e); } }
       return json(200, { ok: true });
     }
     return json(404, { error: 'not found' });
   } catch (e) { console.error(e); return json(500, { error: 'server error' }); }
 };
+
+// ---- 11-29: Printify (custom name items, made + shipped in the US) ----
+const PF = (path, body) => fetch(`https://api.printify.com/v1/${path}`, { method: body ? 'POST' : 'GET',
+  headers: { authorization: `Bearer ${process.env.PRINTIFY_TOKEN}`, 'content-type': 'application/json', 'user-agent': 'pajamasdog-shop' }, body: body ? JSON.stringify(body) : undefined }).then(r => r.json());
+const PF_SHOP = process.env.PRINTIFY_SHOP || '29947959';
+async function pfUpload(file_name, contents) { return PF('uploads/images.json', { file_name, contents }); }
+async function placePrintifyOrder(session) {
+  const md = session.metadata || {};
+  const lines = [];
+  for (const [k, v] of Object.entries(md)) {
+    if (!k.startsWith('item_')) continue;
+    const [id, , qty, vkey] = v.split('|'); const p = CATALOG.items[id]; if (!p?.pf) continue;
+    const nm = (md['name_' + k.slice(5)] || '').split('|'); if (!nm[1]) continue;
+    const img = await PF(`uploads/${nm[1]}.json`);
+    lines.push({ blueprint_id: p.pf.blueprint, print_provider_id: p.pf.provider, variant_id: +p.variants[vkey], quantity: +qty,
+      print_areas: { [p.pf.position]: img.preview_url } });
+  }
+  if (!lines.length) return null;
+  const ship = session.collected_information?.shipping_details || session.shipping_details || {}; const a = ship.address || {};
+  const [first, ...rest] = String(ship.name || '').split(' ');
+  // Created, not sent to production: 형님 (or the auto rule, once agreed) presses "send to production" in Printify.
+  return PF(`shops/${PF_SHOP}/orders.json`, { external_id: session.id, label: session.id.slice(-10), line_items: lines, shipping_method: 1, send_shipping_notification: false,
+    address_to: { first_name: first || 'Customer', last_name: rest.join(' ') || '-', email: session.customer_details?.email || '', phone: session.customer_details?.phone || '',
+      country: a.country, region: a.state || '', address1: a.line1 || '', address2: a.line2 || '', city: a.city || '', zip: a.postal_code || '' } });
+}
