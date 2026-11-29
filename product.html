@@ -11,6 +11,9 @@
 <link rel="stylesheet" href="shop.css?v=5">
 <style>
 .pic{border-radius:24px;overflow:hidden;position:relative;margin-top:4px}
+.howto{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;margin-top:12px;padding:10px;border-radius:18px;background:rgba(119,199,227,.12);border:1px solid rgba(119,199,227,.35);color:#fff;text-decoration:none}
+.howto .ba{display:flex;align-items:center;gap:4px}.howto .ba img{width:64px;height:64px;border-radius:12px;object-fit:cover;display:block}.howto .ba i{font-style:normal;opacity:.7}
+.howto b{font-weight:400;font-size:14px;display:block}.howto small{font-size:12px;opacity:.75;font-weight:300;line-height:1.4;display:block;margin-top:2px}
 .pic img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
 .pic .tag{position:absolute;top:14px;left:14px}
 .pic .mine{position:absolute;top:14px;right:14px;left:auto;background:var(--pink);color:#fff}
@@ -71,12 +74,15 @@
             : look ? `<img src="${look}" alt="${p.name}"><span class="tag mine">Similar pick</span>` : visualOf(p);
   const ci0 = Math.max(0, Math.min((p.colors||[]).length-1, +(q.get('c')||0)));
   const shop = shopName(p);
+  // 11-29 형님: show everyone how Custom works — a real AI-embroidered sample (made once), done after payment
+  const HOWTO = `<a class="howto" href="name.html?id=${encodeURIComponent(p.id)}"><span class="ba"><img src="img/p/ai_name_before.webp" alt="Hat before"><i>→</i><img src="img/p/ai_name_sample.webp" alt="Same hat with the name Cola embroidered by AI"></span>
+    <span class="ht"><b>✨ Custom: your pet's name, made into the item</b><small>Type the name and see a quick preview now. After you order, our AI puts the name right onto the product like this example, and we make it.</small></span></a>`;
   // 11-29 형님: a name saved on name.html for this item shows here and rides along into the bag
   const NAMED = (() => { try { return JSON.parse(localStorage.getItem('pd:custom:' + p.id) || 'null'); } catch (e) { return null; } })();
   const CUSTOM_BTN = `<a class="btn ghost" id="custom" href="name.html?id=${encodeURIComponent(p.id)}">${NAMED ? '✏️ Name: ' + String(NAMED.name).replace(/[<>&"]/g, '') + ' — edit' : '✏️ Custom — add your pet\'s name'}</a>`;
   const live = p.src && p.src!=='sample';
   main.innerHTML = `
-    <div class="pic">${pic}${(tried||look||p.src==='pd')?'':`<span class="tag">${shopBadge(p.src||"sample", p.id, p.badge)}</span>`}</div>
+    <div><div class="pic">${pic}${(tried||look||p.src==='pd')?'':`<span class="tag">${shopBadge(p.src||"sample", p.id, p.badge)}</span>`}</div>${p.src==='pd' ? HOWTO : ''}</div>
     <div class="info">
       <h1>${p.name}</h1>
       <p>${p.note||''}</p>

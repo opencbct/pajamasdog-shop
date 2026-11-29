@@ -29,6 +29,8 @@ canvas{width:100%;display:block}
 input[type=text]{width:100%;padding:14px 16px;border-radius:14px;border:0;background:var(--chip);color:var(--txt);font:inherit;font-size:18px;font-weight:300}
 .acts{display:grid;gap:10px;margin-top:18px}
 .note{font-size:12px;opacity:.5;margin-top:10px;font-weight:300}
+.howto2{display:grid;grid-template-columns:64px auto 64px 1fr;gap:8px;align-items:center;margin-top:12px;padding:10px;border-radius:16px;background:rgba(119,199,227,.12);border:1px solid rgba(119,199,227,.35)}
+.howto2 img{width:64px;height:64px;border-radius:12px;object-fit:cover}.howto2 i{font-style:normal;opacity:.7}.howto2 p{margin:0;font-size:12px;font-weight:300;opacity:.85;line-height:1.4}.howto2 b{display:block;font-weight:400;font-size:13px;opacity:1}
 .thumbs{gap:10px}.th{flex:0 0 76px;height:76px;border-radius:16px;border:2px solid transparent;background:#2a2636 center/cover;cursor:pointer;padding:0}
 .th.on{border-color:#77c7e3;box-shadow:0 0 0 2px rgba(119,199,227,.35)}
 .sl{display:grid;grid-template-columns:1fr 1fr;gap:14px}.sl input{width:100%;accent-color:#77c7e3}
@@ -46,6 +48,8 @@ canvas{cursor:grab}
   <p class="lead">Pick a real item, type your pet's name, drag it where you like.</p>
   <div class="stage"><canvas id="cv" width="1080" height="1080"></canvas></div>
   <p class="note" style="margin-top:6px">Drag the name to move it.</p>
+  <div class="howto2"><img src="img/p/ai_name_before.webp" alt=""><i>→</i><img src="img/p/ai_name_sample.webp" alt="AI example: the name Cola embroidered on a hat">
+    <p><b>How it really looks</b>This preview is quick. After you order, our AI puts the name right onto the product, like this hat — then we make it.</p></div>
   <div class="acts" id="topActs" style="margin-top:12px" hidden><button class="btn" id="keep">✓ Save name &amp; back to item</button></div>
 
   <div class="lbl">Pet's name</div>
@@ -64,7 +68,7 @@ canvas{cursor:grab}
     <button class="btn" id="save">Save &amp; share</button>
     <a class="btn ghost" id="see" href="/#shop">See this item</a>
   </div>
-  <p class="note">A playful preview on our real product photo — made on your phone, nothing uploaded. Name printing on orders is coming soon.</p>
+  <p class="note">A playful preview on our real product photo — made on your phone, nothing uploaded. The AI picture is made after you order.</p>
 </main>
 <footer><a href="/" class="flogo" aria-label="PajamasDog home"><img src="img/logo2/bone.webp?v=5" alt="" aria-hidden="true"></a>© 2026 PajamasDog</footer>
 <script>
