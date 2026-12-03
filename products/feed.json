@@ -7349,7 +7349,8 @@
   "note": "Compare many brands and prices · ships from Amazon",
   "color": "#2f5d62",
   "url": "https://www.amazon.com/s?k=dog+raincoat&tag=pajamasdog-20",
-  "shelf": true
+  "shelf": true,
+  "img": "img/p/puffer_pom.webp"
  },
  {
   "id": "az-dog-coats-jackets",
@@ -7362,7 +7363,8 @@
   "note": "Compare many brands and prices · ships from Amazon",
   "color": "#3d4a6b",
   "url": "https://www.amazon.com/s?k=dog+winter+coat&tag=pajamasdog-20",
-  "shelf": true
+  "shelf": true,
+  "img": "img/p/puffer_four.webp"
  },
  {
   "id": "az-dog-sweaters-hoodies",
@@ -7375,7 +7377,8 @@
   "note": "Compare many brands and prices · ships from Amazon",
   "color": "#6b3d4a",
   "url": "https://www.amazon.com/s?k=dog+sweater&tag=pajamasdog-20",
-  "shelf": true
+  "shelf": true,
+  "img": "img/p/pom_sweater.webp"
  },
  {
   "id": "az-dog-vests",
@@ -7388,7 +7391,8 @@
   "note": "Compare many brands and prices · ships from Amazon",
   "color": "#4a4a3d",
   "url": "https://www.amazon.com/s?k=dog+vest&tag=pajamasdog-20",
-  "shelf": true
+  "shelf": true,
+  "img": "img/p/yorkie_tee.webp"
  },
  {
   "id": "az-dog-harnesses",
@@ -7402,7 +7406,8 @@
   "note": "Compare many brands and prices · ships from Amazon",
   "color": "#3d6b4a",
   "url": "https://www.amazon.com/s?k=dog+harness&tag=pajamasdog-20",
-  "shelf": true
+  "shelf": true,
+  "img": "img/p/maltese_harness.webp"
  },
  {
   "id": "az-dog-leashes",
@@ -7416,7 +7421,8 @@
   "note": "Compare many brands and prices · ships from Amazon",
   "color": "#5d4a2f",
   "url": "https://www.amazon.com/s?k=dog+leash&tag=pajamasdog-20",
-  "shelf": true
+  "shelf": true,
+  "img": "img/p/leash_jack.webp"
  },
  {
   "id": "az-dog-collars-tags",
@@ -7430,7 +7436,8 @@
   "note": "Compare many brands and prices · ships from Amazon",
   "color": "#6b5a3d",
   "url": "https://www.amazon.com/s?k=dog+collar&tag=pajamasdog-20",
-  "shelf": true
+  "shelf": true,
+  "img": "img/p/corgi_walk.webp"
  },
  {
   "id": "az-dog-boots-socks",
@@ -7444,7 +7451,8 @@
   "note": "Compare many brands and prices · ships from Amazon",
   "color": "#3d3b3c",
   "url": "https://www.amazon.com/s?k=dog+boots&tag=pajamasdog-20",
-  "shelf": true
+  "shelf": true,
+  "img": "img/p/running.webp"
  },
  {
   "id": "az-dog-goggles-sunglasses",
@@ -7457,7 +7465,8 @@
   "note": "Compare many brands and prices · ships from Amazon",
   "color": "#2f4f6b",
   "url": "https://www.amazon.com/s?k=dog+goggles&tag=pajamasdog-20",
-  "shelf": true
+  "shelf": true,
+  "img": "img/p/goggles.webp"
  },
  {
   "id": "az-dog-beds-blankets",
@@ -7470,7 +7479,8 @@
   "note": "Compare many brands and prices · ships from Amazon",
   "color": "#5a4a6b",
   "url": "https://www.amazon.com/s?k=dog+bed&tag=pajamasdog-20",
-  "shelf": true
+  "shelf": true,
+  "img": "img/p/cavalier_blanket.webp"
  },
  {
   "id": "az-pet-bowls-feeders",
@@ -7483,7 +7493,8 @@
   "note": "Compare many brands and prices · ships from Amazon",
   "color": "#3d5a6b",
   "url": "https://www.amazon.com/s?k=dog+bowl&tag=pajamasdog-20",
-  "shelf": true
+  "shelf": true,
+  "img": "img/p/paw_bowls.webp"
  },
  {
   "id": "az-dog-toys",
@@ -7496,7 +7507,8 @@
   "note": "Compare many brands and prices · ships from Amazon",
   "color": "#6b3d5a",
   "url": "https://www.amazon.com/s?k=dog+toys&tag=pajamasdog-20",
-  "shelf": true
+  "shelf": true,
+  "img": "img/p/ball_toy.webp"
  },
  {
   "id": "az-pet-carriers-bags",
@@ -7509,7 +7521,8 @@
   "note": "Compare many brands and prices · ships from Amazon",
   "color": "#4a3d6b",
   "url": "https://www.amazon.com/s?k=pet+carrier&tag=pajamasdog-20",
-  "shelf": true
+  "shelf": true,
+  "img": "img/p/yorkie.webp"
  },
  {
   "id": "az-more-dog-clothes-gear",
@@ -7520,7 +7533,8 @@
   "note": "Compare many brands and prices · ships from Amazon",
   "color": "#3d3b3c",
   "url": "https://www.amazon.com/s?k=dog+clothes&tag=pajamasdog-20",
-  "shelf": true
+  "shelf": true,
+  "img": "img/p/plaid_pug.webp"
  },
  {
   "id": "az-luxury-dog-collars-leashes",
@@ -7535,7 +7549,8 @@
   "note": "Compare many brands and prices · ships from Amazon",
   "color": "#2b2620",
   "url": "https://www.amazon.com/s?k=luxury+designer+dog+collar&tag=pajamasdog-20",
-  "shelf": true
+  "shelf": true,
+  "img": "img/p/tophat.webp"
  },
  {
   "id": "az-luxury-dog-beds",
@@ -7549,7 +7564,8 @@
   "note": "Compare many brands and prices · ships from Amazon",
   "color": "#2b2620",
   "url": "https://www.amazon.com/s?k=luxury+dog+bed&tag=pajamasdog-20",
-  "shelf": true
+  "shelf": true,
+  "img": "img/p/pajama_bichon.webp"
  },
  {
   "id": "az-grooming-paw-gloves",
@@ -7562,7 +7578,8 @@
   "note": "Compare many brands and prices · ships from Amazon",
   "color": "#3d4a4a",
   "url": "https://www.amazon.com/s?k=pet+grooming+glove&tag=pajamasdog-20",
-  "shelf": true
+  "shelf": true,
+  "img": "img/p/lying_dog.webp"
  },
  {
   "id": "az-slow-feeder-ceramic-bowls",
@@ -7575,7 +7592,8 @@
   "note": "Compare many brands and prices · ships from Amazon",
   "color": "#3d5a6b",
   "url": "https://www.amazon.com/s?k=dog+slow+feeder+ceramic+bowl&tag=pajamasdog-20",
-  "shelf": true
+  "shelf": true,
+  "img": "img/p/food_circle.webp"
  },
  {
   "id": "az-custom-name-collars",
@@ -7590,7 +7608,8 @@
   "note": "Compare many brands and prices · ships from Amazon",
   "color": "#5a3d2f",
   "url": "https://www.amazon.com/s?k=personalized+dog+collar+with+name&tag=pajamasdog-20",
-  "shelf": true
+  "shelf": true,
+  "img": "img/p/scarf_poodle.webp"
  },
  {
   "id": "az-custom-name-tags",
@@ -7603,7 +7622,8 @@
   "note": "Compare many brands and prices · ships from Amazon",
   "color": "#5a3d2f",
   "url": "https://www.amazon.com/s?k=personalized+dog+id+tag+engraved&tag=pajamasdog-20",
-  "shelf": true
+  "shelf": true,
+  "img": "img/p/collie.webp"
  },
  {
   "id": "az-custom-pet-blankets-mugs",
@@ -7617,7 +7637,8 @@
   "note": "Compare many brands and prices · ships from Amazon",
   "color": "#5a3d2f",
   "url": "https://www.amazon.com/s?k=custom+pet+photo+blanket&tag=pajamasdog-20",
-  "shelf": true
+  "shelf": true,
+  "img": "img/p/pug_blanket.webp"
  },
  {
   "id": "az-cat-trees-beds",
@@ -7631,7 +7652,8 @@
   "note": "Compare many brands and prices · ships from Amazon",
   "color": "#4a3d5a",
   "url": "https://www.amazon.com/s?k=cat+tree&tag=pajamasdog-20",
-  "shelf": true
+  "shelf": true,
+  "img": "img/p/cat_white.webp"
  },
  {
   "id": "az-cat-toys",
@@ -7645,6 +7667,7 @@
   "note": "Compare many brands and prices · ships from Amazon",
   "color": "#4a3d5a",
   "url": "https://www.amazon.com/s?k=cat+toys+interactive&tag=pajamasdog-20",
-  "shelf": true
+  "shelf": true,
+  "img": "img/p/rope_toys.webp"
  }
 ]

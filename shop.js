@@ -34,7 +34,7 @@ const SOURCES = {
   cj:      {label:'CJ',      regions:['GLOBAL','US','KR']},
   // Our own products (we are the seller, CJ ships). Ships to US, CA only (11-26).
   // Hidden on the live site until CHECKOUT_API is set; add ?preview to see them.
-  pd:      {label:'PajamasDog', regions:(CHECKOUT_API || PREVIEW) ? ['US'] : []},
+  pd:      {label:'PajamasDog', regions:(CHECKOUT_API || PREVIEW) ? ['US','CA'] : []},
   sample:  {label:'Soon',    regions:['GLOBAL','US','KR']},
 };
 // Visitor region from the browser clock + language (no tracking, no IP lookup).
@@ -43,6 +43,7 @@ const REGION = (() => {
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
   if(tz==='Asia/Seoul' || /^ko/i.test(navigator.language)) return 'KR';
   if(/^America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Indiana|Boise)|^Pacific\/Honolulu/.test(tz)) return 'US';
+  if(/^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Regina|St_Johns|Montreal|Moncton|Whitehorse|Yellowknife)/.test(tz)) return 'CA';   // 12-03: we ship to Canada too
   return 'GLOBAL';
 })();
 const canShip = p => (SOURCES[p.src||'sample']||{regions:[]}).regions.includes(REGION);
