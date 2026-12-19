@@ -276,7 +276,7 @@ footer .flogo img{width:100%;height:auto;display:block}
 })();
 </script>
 <div class="sec" id="shopby" style="padding-top:14px">
-  <div class="row shopby"><a class="sb" href="#shop" data-go="dogs"><i style="background-image:url('img/p/pajama_bichon.webp?v=2')"></i><span>Dogs</span></a><a class="sb" href="#shop" data-go="cats"><i style="background-image:url('img/p/cat_white.webp')"></i><span>Cats</span></a><a class="sb" href="#shop" data-go="luxury"><i style="background-image:url('img/p/tophat.webp')"></i><span>Luxury</span></a><a class="sb" href="#shop" data-go="trend"><i style="background-image:url('img/cj/cj-75807232.webp')"></i><span>Trending</span></a><a class="sb" href="#shop" data-go="glove"><i style="background-image:url('img/cj/cj-CA087DF3.webp')"></i><span>Gloves & boots</span></a><a class="sb" href="#shop" data-go="bowl"><i style="background-image:url('img/p/paw_bowls.webp')"></i><span>Bowls</span></a><a class="sb" href="#shop" data-go="leash"><i style="background-image:url('img/p/leash_jack.webp')"></i><span>Leashes</span></a><a class="sb" href="#custom"><i style="background-image:url('img/p/custom_box.webp')"></i><span>Custom</span></a></div>
+  <div class="row shopby"><a class="sb" href="#shop" data-go="dogs"><i style="background-image:url('img/p/pajama_bichon.webp?v=2')"></i><span>Dogs</span></a><a class="sb" href="#shop" data-go="cats"><i style="background-image:url('img/p/cat_white.webp')"></i><span>Cats</span></a><a class="sb" href="#shop" data-go="luxury"><i style="background-image:url('img/p/tophat.webp')"></i><span>Luxury</span></a><a class="sb" href="#shop" data-go="trend"><i style="background-image:url('img/cj/cj-75807232.webp')"></i><span>Trending</span></a><a class="sb" href="#shop" data-go="socks"><i style="background-image:url('img/cj/cj-CA087DF3.webp')"></i><span>Shoes</span></a><a class="sb" href="#shop" data-go="bowl"><i style="background-image:url('img/p/paw_bowls.webp')"></i><span>Bowls</span></a><a class="sb" href="#shop" data-go="leash"><i style="background-image:url('img/p/leash_jack.webp')"></i><span>Leashes</span></a><a class="sb" href="#custom"><i style="background-image:url('img/p/custom_box.webp')"></i><span>Custom</span></a></div>
 </div>
 
 <div class="cband" id="custom">
@@ -306,7 +306,7 @@ footer .flogo img{width:100%;height:auto;display:block}
 <div class="vband"><video src="img/poms.mp4" poster="img/poms.jpg" autoplay muted loop playsinline></video><div class="vt"><h2>Wrap them in warmth</h2><p>The cozy pajama season is here.</p></div></div>
 
 <div class="sec" id="acc">
-  <div class="hd"><h2>Boots, bowls &amp; more</h2><a href="#shop" data-go="acc">See all</a></div>
+  <div class="hd"><h2>Shoes, bowls &amp; more</h2><a href="#shop" data-go="acc">See all</a></div>
   <div class="row" data-row="acc"></div>
 </div>
 
@@ -325,12 +325,11 @@ footer .flogo img{width:100%;height:auto;display:block}
     <button class="chip" data-k="sweater">Sweaters</button>
     <button class="chip" data-k="dress">Dresses</button>
     <button class="chip" data-k="costume">Costumes</button>
-    <button class="chip" data-k="socks">Boots</button>
+    <button class="chip" data-k="socks">👟 Shoes</button>
     <button class="chip" data-k="carrier">Carriers</button>
     <button class="chip" data-k="cats">Cats</button>
     <button class="chip" data-k="luxury">Luxury</button>
     <button class="chip" data-k="trend">Trending</button>
-    <button class="chip" data-k="glove">Gloves &amp; boots</button>
     <button class="chip" data-k="leash">Leashes</button>
     <button class="chip" data-k="custom">Custom</button>
   </div>
@@ -436,7 +435,7 @@ document.getElementById('heroPhoto')?.addEventListener('change', e => {
 // 11-28 형님: photo category cards under "AI fun" (our own products only; the picture = a top item of that category)
 (async () => {
   const CATS = [['pajamas','Pajamas'],['coat','Coats & jackets'],['sweater','Sweaters'],['dress','Dresses'],['costume','Costumes'],
-                ['socks','Boots'],['hat','Hats'],['harness','Harness & leash'],['carrier','Carriers'],['cats','For cats'],['bowl','Bowls']];
+                ['socks','Shoes'],['hat','Hats'],['harness','Harness & leash'],['carrier','Carriers'],['cats','For cats'],['bowl','Bowls']];
   // hand-picked cover photo per category (real pet wearing it, no infographics); falls back to the most popular item
   const PIC = {pajamas:'cj-21179136', coat:'cj-66403584', sweater:'cj-49382400', dress:'cj-97129216', costume:'cj-61628400', socks:'cj-CA087DF3',
                hat:'cj-E644C3E2', harness:'cj-33835264', carrier:'cj-51625100', cats:'pd-23', bowl:'cj-99130113'};
@@ -457,7 +456,7 @@ document.getElementById('heroPhoto')?.addEventListener('change', e => {
   }).join('') + tail;
 })();
 // 11-28: e-mail links like /?cat=coat#shop open the shop already filtered
-{ const k = new URLSearchParams(location.search).get('cat');
+{ const k = ({glove:'socks',shoes:'socks',boots:'socks'})[new URLSearchParams(location.search).get('cat')] || new URLSearchParams(location.search).get('cat');
   if (k) addEventListener('load', () => setTimeout(() => { const c = document.querySelector(`.chip[data-k="${CSS.escape(k)}"]`); if (c) { c.click(); document.getElementById('shop')?.scrollIntoView(); } }, 300)); }
 document.addEventListener('click', e => { const t = e.target.closest('[data-to]'); if (t) { e.preventDefault(); e.stopPropagation(); location.href = t.dataset.to; return; }
   const a = e.target.closest('[data-go]'); if (a) document.querySelector(`.chip[data-k="${a.dataset.go}"]`)?.click();
