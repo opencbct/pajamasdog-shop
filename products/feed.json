@@ -7688,15 +7688,15 @@
    "2XL"
   ],
   "colors": [
-   "Dz Black",
-   "Dz Red",
-   "Dz Army Green",
-   "Dz Blue",
-   "Dz Red",
-   "Dz Army Green",
-   "Dz Black",
-   "Dz Red",
-   "Dz Army Green"
+   "Black 1",
+   "Red 1",
+   "Army Green 1",
+   "Blue",
+   "Red 2",
+   "Army Green 2",
+   "Black 2",
+   "Red 3",
+   "Army Green 3"
   ],
   "tags": [
    "coat"
@@ -7724,9 +7724,9 @@
    "2XL"
   ],
   "colors": [
-   "Dz Blue",
-   "Dz Green",
-   "Dz Red"
+   "Blue",
+   "Green",
+   "Red"
   ],
   "tags": [
    "coat"
