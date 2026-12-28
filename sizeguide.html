@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dog &amp; Cat Breed Size Chart — PajamasDog</title>
+<meta name="description" content="Typical adult chest, neck, back length and weight by dog and cat breed, to help pick pet pajama, sweater and coat sizes.">
+<link rel="canonical" href="https://pajamasdog.com/sizeguide.html">
+<link rel="icon" href="/favicon.ico?v=6" sizes="48x48">
+<meta name="theme-color" content="#15131c">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shop.css?v=5">
+<style>
+main{max-width:640px;padding-top:20px}
+h1{font-weight:300;font-size:30px;margin:6px 0}
+h2{font-weight:400;font-size:20px;margin:28px 0 8px}
+p{opacity:.8;line-height:1.5}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 4px;border-bottom:1px solid #3a3547;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-weight:600;opacity:.7;font-size:12px}
+</style>
+<script defer src="/track.js?v=1"></script>
+</head>
+<body>
+<header>
+  <a href="/" aria-label="PajamasDog home"><img class="hlogo bone" src="img/logo2/bone.webp?v=5" alt="PajamasDog"></a>
+</header>
+<main>
+  <h1>Breed size chart</h1>
+  <p>Typical adult sizes, smallest to largest. Every pet is different, so measure the widest part of the chest before you order. Sizes vary by item: check the chart on each product page.</p>
+  <h2>Dogs</h2><table id="dog"></table>
+  <h2>Cats</h2><table id="cat"></table>
+  <p style="margin-top:24px"><a class="btn" href="/#shop">Shop now</a></p>
+</main>
+<footer><a href="/" style="text-decoration:underline">PajamasDog home</a> · <a href="help.html" style="text-decoration:underline">Help &amp; returns</a></footer>
+<script src="breeds.js?v=1"></script>
+<script>
+(() => {
+  const inch = r => Math.round(r[0] / 2.54) + '–' + Math.round(r[1] / 2.54);
+  const lb = r => Math.round(r[0] * 2.205) + '–' + Math.round(r[1] * 2.205);
+  for (const kind of ['dog', 'cat']) {
+    const t = document.getElementById(kind);
+    const list = window.BREEDS.filter(b => b.kind === kind).sort((a, b) => (a.chest[0] + a.chest[1]) - (b.chest[0] + b.chest[1]));
+    t.innerHTML = '<tr><th>Breed</th><th>Chest in</th><th>Neck in</th><th>Back in</th><th>Weight lb</th></tr>' +
+      list.map(b => `<tr><td>${b.name}</td><td>${inch(b.chest)}</td><td>${inch(b.neck)}</td><td>${inch(b.back)}</td><td>${lb(b.kg)}</td></tr>`).join('');
+    if (!list.length) { t.previousElementSibling.hidden = true; t.hidden = true; }
+  }
+})();
+</script>
+</body>
+</html>
