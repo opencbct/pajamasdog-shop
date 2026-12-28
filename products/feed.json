@@ -7669,5 +7669,169 @@
   "url": "https://www.amazon.com/s?k=cat+toys+interactive&tag=pajamasdog-20",
   "shelf": true,
   "img": "img/p/rope_toys.webp"
+ },
+ {
+  "id": "cj-97581056",
+  "src": "pd",
+  "cat": "pajamas",
+  "name": "Winter Cotton Zipper Jacket",
+  "note": "9 colors · S–2XL",
+  "color": "#5e17eb",
+  "img": "img/cj/cj-97581056.webp",
+  "price": 25.99,
+  "price_max": 26.99,
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "2XL"
+  ],
+  "colors": [
+   "Dz Black",
+   "Dz Red",
+   "Dz Army Green",
+   "Dz Blue",
+   "Dz Red",
+   "Dz Army Green",
+   "Dz Black",
+   "Dz Red",
+   "Dz Army Green"
+  ],
+  "tags": [
+   "coat"
+  ],
+  "pop": 715,
+  "img_src": "https://cf.cjdropshipping.com/443d621b-6f76-4806-9451-b908c2d75f44.jpg",
+  "badge": "01"
+ },
+ {
+  "id": "cj-81610600",
+  "src": "pd",
+  "cat": "pajamas",
+  "name": "Chest Strap Cotton Coat",
+  "note": "3 colors · XS–2XL",
+  "color": "#5e17eb",
+  "img": "img/cj/cj-81610600.webp",
+  "price": 24.99,
+  "price_max": 24.99,
+  "sizes": [
+   "XS",
+   "S",
+   "M",
+   "L",
+   "XL",
+   "2XL"
+  ],
+  "colors": [
+   "Dz Blue",
+   "Dz Green",
+   "Dz Red"
+  ],
+  "tags": [
+   "coat"
+  ],
+  "pop": 395,
+  "img_src": "https://cf.cjdropshipping.com/quick/product/104dd1d1-235f-415d-95a8-ac37d1c94202.jpg",
+  "badge": "05"
+ },
+ {
+  "id": "cj-77512192",
+  "src": "pd",
+  "cat": "pajamas",
+  "name": "Thickened Waterproof Outdoor Jacket",
+  "note": "2 colors · S–5XL",
+  "color": "#5e17eb",
+  "img": "img/cj/cj-77512192.webp",
+  "price": 39.99,
+  "price_max": 47.99,
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "2XL",
+   "3XL",
+   "4XL",
+   "5XL"
+  ],
+  "colors": [
+   "Blue",
+   "Green"
+  ],
+  "tags": [
+   "coat"
+  ],
+  "pop": 595,
+  "img_src": "https://cf.cjdropshipping.com/8701b06d-70c9-4b98-8ef0-024eb35f9b97.jpg",
+  "badge": "02"
+ },
+ {
+  "id": "cj-02389248",
+  "src": "pd",
+  "cat": "pajamas",
+  "name": "Padded Coat",
+  "note": "3 colors · XS–2XL",
+  "color": "#5e17eb",
+  "img": "img/cj/cj-02389248.webp",
+  "price": 33.99,
+  "price_max": 42.99,
+  "sizes": [
+   "XS",
+   "S",
+   "M",
+   "L",
+   "XL",
+   "2XL"
+  ],
+  "colors": [
+   "Green",
+   "Khaki",
+   "Green And Khaki"
+  ],
+  "tags": [
+   "coat"
+  ],
+  "pop": 290,
+  "img_src": "https://cf.cjdropshipping.com/df996595-f4b3-4d65-9975-e2b38dd952c5.jpg",
+  "badge": "03"
+ },
+ {
+  "id": "cj-84273408",
+  "src": "pd",
+  "cat": "pajamas",
+  "name": "Windproof Warm Reflective Coat",
+  "note": "7 colors · S–7XL",
+  "color": "#5e17eb",
+  "img": "img/cj/cj-84273408.webp",
+  "price": 27.99,
+  "price_max": 40.99,
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "2XL",
+   "3XL",
+   "4XL",
+   "5XL",
+   "6XL",
+   "7XL"
+  ],
+  "colors": [
+   "Orange Black",
+   "Pink",
+   "White Yellow",
+   "Blue Green",
+   "Black",
+   "Silver Black",
+   "Black Gold"
+  ],
+  "tags": [
+   "coat"
+  ],
+  "pop": 145,
+  "img_src": "https://cf.cjdropshipping.com/7b62be85-c4ee-416d-9549-49ead312d124.jpg",
+  "badge": "00"
  }
 ]
