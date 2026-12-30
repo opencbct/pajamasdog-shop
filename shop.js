@@ -158,6 +158,12 @@ async function buyPack(){
 // Pay for our own (pd) items. The server sets every price; the browser only sends ids + sizes.
 // 11-26: exact price per color + size (bigger sizes can cost more). Same mapping as server/checkout.mjs, data from tools/make_prices.py.
 const PRICES = fetch('products/prices.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+// Display the mandatory name fee consistently without changing checkout pricing.
+function priceWithCustomization(p, price = p.price) {
+  const cents = Math.round(Number(price) * 100);
+  const fee = p.custom_required ? Math.round(Number(p.custom_fee || 0) * 100) : 0;
+  return (cents + fee) / 100;
+}
 function priceSync(P, p, ci=0, size=''){
   const e = P && P[p.id]; if(!e) return p.price;
   const color = e.c[ci] || '';

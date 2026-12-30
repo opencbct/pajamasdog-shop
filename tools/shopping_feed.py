@@ -4,6 +4,7 @@ from products/feed.json: our own items only (src=pd), the ones that can really b
 Pinterest Catalogs and Google Merchant Center both read this URL: https://pajamasdog.com/products/shopping_feed.tsv
 Re-run after any feed change: python3 -I tools/shopping_feed.py"""
 import csv, json, os, re
+from urllib.parse import urljoin
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://pajamasdog.com/'
 feed = json.load(open(os.path.join(ROOT, 'products/feed.json')))
@@ -37,7 +38,7 @@ for p in feed:
     desc = f"{p['name']} by PajamasDog. {p.get('note') or ''} " + (f"Sizes {sizes}. " if sizes else '') + \
            (f"Colors: {', '.join(colors[:6])}. " if colors else '') + 'Free shipping to the US and Canada. Secure checkout, tracking by e-mail.'
     rows.append({'id': p['id'], 'title': f"{p['name']} – {kind}"[:150], 'description': re.sub(r'\s+', ' ', desc).strip()[:5000],
-                 'link': link, 'image_link': SITE + p['img'].lstrip('/'), 'price': f"{p['price']:.2f} USD",
+                 'link': link, 'image_link': urljoin(SITE, p['img']), 'price': f"{p['price']:.2f} USD",
                  'availability': 'in stock', 'condition': 'new', 'brand': 'PajamasDog', 'google_product_category': gcat(p),
                  'product_type': kind, 'color': colors[0] if len(colors) == 1 else '', 'size': sizes.split(', ')[0] if sizes else '',
                  'identifier_exists': 'no', 'shipping': 'US:::0.00 USD', 'age_group': 'adult'})
