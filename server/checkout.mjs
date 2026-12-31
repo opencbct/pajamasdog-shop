@@ -7,7 +7,7 @@
 //   POST /webhook   Stripe completed/async_payment_succeeded -> supplier orders, then confirmations
 // Env: STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, CJ_API_KEY, SITE_URL (https://pajamasdog.com)
 // Money: Stripe payouts go to the Bluevine account set in the Stripe dashboard (never in code).
-import { sendTracking } from './tracking.mjs';
+import { sendTracking, sendPrintifyTracking } from './tracking.mjs';
 import { cjSweep } from './sweep.mjs';
 import { orderMails, helpRequest } from './notify.mjs';
 import { approve } from './approve.mjs';
@@ -251,9 +251,16 @@ async function cjStatusOf(orderNumber) {
 export const handler = async (event) => {
   // 11-26: scheduled run (EventBridge) → tracking e-mails. Function URL requests never carry source 'aws.events'.
   if (event.source === 'aws.events' || event['detail-type'] === 'Scheduled Event') {
-    const tok = await cjToken();
-    const r = await sendTracking(tok); console.log('tracking', JSON.stringify(r));
-    const w = await cjSweep(tok); console.log('sweep', JSON.stringify(w)); return { ok: true, sent: r.length };
+    // A supplier outage must not stop the other supplier's tracking checkpoints.
+    const results = await Promise.allSettled([(async () => {
+      const tok = await cjToken(), tracking = await sendTracking(tok), sweep = await cjSweep(tok);
+      console.log('sweep', JSON.stringify({ removed: sweep.removed.length, remind: sweep.remind.length }));
+      return tracking;
+    })(), sendPrintifyTracking()]);
+    console.log('tracking', JSON.stringify(Object.fromEntries(['cj', 'printify'].map((name, i) => [name,
+      results[i].status === 'fulfilled' ? { sent: results[i].value.length } : { retry: true }]))));
+    if (results.some(r => r.status === 'rejected')) throw new Error('Scheduled tracking incomplete; retry failed work');
+    return { ok: true, sent: results.reduce((n, r) => n + r.value.length, 0) };
   }
   const path = event.rawPath || event.path || '';
   const raw = event.isBase64Encoded ? Buffer.from(event.body || '', 'base64').toString() : (event.body || '');
