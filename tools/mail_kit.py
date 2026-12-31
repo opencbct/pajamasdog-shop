@@ -7,7 +7,7 @@ import html, json, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://pajamasdog.com'
 FEED = {p['id']: p for p in json.load(open(os.path.join(ROOT, 'products/feed.json')))}
-ADDRESS = 'OPENCBCT LLC · 2454 E. Dempster St, Suite LL4, Des Plaines, IL 60016'
+ADDRESS = 'Trades Peoples Inc · 2454 E. Dempster St, Suite LL4, Des Plaines, IL 60016'
 UNSUB = 'mailto:info@opencbct.com?subject=unsubscribe'
 
 # One issue = one story. Blocks: (category key for ?cat=, label, product id whose photo leads the block)
