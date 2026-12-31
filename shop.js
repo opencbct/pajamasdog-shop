@@ -242,23 +242,61 @@ function bagBadge(){
   a.textContent = `🛍 Bag · ${n}`;
 }
 document.addEventListener('DOMContentLoaded', () => { if(!/cart\.html/.test(location.pathname)) bagBadge(); });
-async function payDirect(lines, wrap='none', gift=null){
-  if(!CHECKOUT_API){ alert('Checkout opens soon.'); return; }
-  try { sessionStorage.setItem('pd:back', location.href); } catch(e){}   // Stripe "Back" -> studio.html -> back to this page
-  try { window.pdTrack && pdTrack('checkout', {n: lines.length, id: lines[0]&&lines[0].id}); } catch(e){}
-  // 11-29: custom-name items (Printify) need the name + the print file, drawn here with the same fonts the buyer saw.
-  const items = [];
-  for (const l of lines) {
-    const p = await getProduct(l.id); const it = {id:l.id, size:l.size||'', c:l.c||0, qty:1};
-    if (p && p.custom_required) {
-      if (!l.custom || !l.custom.name) { alert(`Add your pet's name for ${p.name} first.`); location.href = `name.html?id=${encodeURIComponent(p.id)}`; return; }
-      it.custom = {name: l.custom.name, font: l.custom.font, color: l.custom.color}; it.design = await printDesign(p, l.custom);
+let checkoutBusy = false, checkoutButtons = [];
+function checkoutState(busy) {
+  checkoutBusy = busy;
+  let status = document.getElementById('checkoutStatus');
+  if (busy) {
+    checkoutButtons = [...document.querySelectorAll('#buy, #pay, .gbuy, [data-checkout]')].filter(b => !b.disabled);
+    checkoutButtons.forEach(b => { b.disabled = true; b.setAttribute('aria-busy', 'true'); });
+    if (!status) {
+      status = document.createElement('div'); status.id = 'checkoutStatus'; status.setAttribute('role', 'status');
+      status.style.cssText = 'position:fixed;left:16px;right:16px;bottom:76px;z-index:1000;padding:16px;border-radius:14px;background:#211e2b;color:#fff;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.4)';
+      document.body.appendChild(status);
     }
-    items.push(it);
+    status.textContent = 'Opening secure checkout…';
+  } else {
+    checkoutButtons.forEach(b => { b.disabled = false; b.removeAttribute('aria-busy'); });
+    checkoutButtons = []; status?.remove();
   }
-  const r = await fetch(CHECKOUT_API.replace(/\/$/,'')+'/checkout', {method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({items, wrap, gift, ref: PD_REF})});
-  const j = await r.json(); if(j.url) location.href = j.url; else alert(j.error || 'Checkout failed. Please try again.');
+}
+// Returning from Stripe may restore this page from the browser's back/forward cache.
+window.addEventListener('pageshow', () => checkoutState(false));
+async function payDirect(lines, wrap='none', gift=null){
+  if(checkoutBusy) return;
+  if(!CHECKOUT_API){ alert('Checkout opens soon.'); return; }
+  if(!Array.isArray(lines) || !lines.length){ alert('Your bag is empty. Add an item first.'); return; }
+  checkoutState(true);
+  let leaving = false, timer;
+  try {
+    const items = [];
+    for (const l of lines) {
+      const p = l && await getProduct(l.id);
+      if (!p || p.src !== 'pd') throw new Error('An item is no longer available. Please update your bag.');
+      if ((p.sizes || []).length && !p.sizes.includes(l.size)) throw new Error(`Please pick a size for ${p.name}.`);
+      const it = {id:l.id, size:l.size||'', c:l.c||0, qty:1};
+      if (p.custom_required) {
+        if (!String(l.custom?.name || '').trim()) { alert(`Add your pet's name for ${p.name} first.`); location.href = `name.html?id=${encodeURIComponent(p.id)}`; return; }
+        it.custom = {name: l.custom.name, font: l.custom.font, color: l.custom.color}; it.design = await printDesign(p, l.custom);
+      }
+      items.push(it);
+    }
+    try { sessionStorage.setItem('pd:back', location.href); } catch(e){}
+    const controller = new AbortController(); timer = setTimeout(() => controller.abort(), 30000);
+    const r = await fetch(CHECKOUT_API.replace(/\/$/,'')+'/checkout', {method:'POST', signal:controller.signal, headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({items, wrap, gift, ref: PD_REF})});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !/^https:\/\/checkout\.stripe\.com\//.test(j.url || '')) throw new Error(j.error || 'Checkout could not open. Please try again.');
+    // This event means a session was created, never that a payment was made.
+    try { window.pdTrack && pdTrack('checkout_created', {n: items.length, id: items[0].id}); } catch(e){}
+    try { sessionStorage.setItem('pd:checkout', JSON.stringify({id:j.id, bag:/\/cart\.html$/.test(location.pathname) ? JSON.stringify(lines) : null})); } catch(e){}
+    leaving = true; location.href = j.url;
+  } catch(e) {
+    alert(e.name === 'AbortError' || e instanceof TypeError ? 'Connection problem. Please try checkout again.' : e.message || 'Checkout could not open. Please try again.');
+  } finally {
+    clearTimeout(timer);
+    if (!leaving) checkoutState(false);
+  }
 }
 
 // ---- Real-order proof (11-25, after sanskartiwari.io): only real, paid Stripe orders; city + item + day, never names.
