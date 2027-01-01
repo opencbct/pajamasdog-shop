@@ -1,0 +1,147 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: PajamasDog opt-in weekly email storage and SES contact list. No sends occur during stack creation. Schedules default to disabled.
+Parameters:
+  ExistingLambdaArn:
+    Type: String
+    Description: Existing checkout Lambda ARN, with the style-club routes and weekly export packaged.
+  ExistingLambdaRoleName:
+    Type: String
+    Description: Existing Lambda execution role name; this stack adds only the style-club permissions.
+  SenderIdentityArn:
+    Type: String
+    Description: Existing, verified SES email or domain identity ARN in this region. This stack does not verify or invent an identity.
+  FromEmailAddress:
+    Type: String
+    Description: Actual verified sender address. Also set STYLE_CLUB_FROM_EMAIL on the Lambda.
+  ContactListName:
+    Type: String
+    Default: pajamasdog-weekly-style
+    AllowedPattern: '^[a-zA-Z0-9_-]{1,64}$'
+  EnableSchedules:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['false', 'true']
+    Description: Enable only after configuring the legal sender/postal address, reviewing consent, and approving a real campaign.
+  WeeklyCron:
+    Type: String
+    Default: 'cron(0 16 ? * TUE *)'
+    Description: Tuesday 16:00 UTC by default. Set campaign validFrom to the intended send time; this is not a local-time DST schedule.
+Conditions:
+  SchedulesEnabled: !Equals [!Ref EnableSchedules, 'true']
+Resources:
+  ClubTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+      SSESpecification:
+        SSEEnabled: true
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+  ContactList:
+    Type: AWS::SES::ContactList
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      ContactListName: !Ref ContactListName
+      Description: Explicitly confirmed PajamasDog weekly style emails. No purchased or imported audience.
+      Topics:
+        - TopicName: weekly-style
+          DisplayName: Weekly dog styles
+          Description: One weekly email with reviewed new arrivals, recommended looks and member perks. Unsubscribe at any time.
+          DefaultSubscriptionStatus: OPT_OUT
+  IdentityHashSecret:
+    Type: AWS::SecretsManager::Secret
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Description: HMAC secret for private style-club record identifiers. Rotation requires subscriber-key migration.
+      GenerateSecretString:
+        PasswordLength: 64
+        ExcludePunctuation: true
+  ClubPermissions:
+    Type: AWS::IAM::Policy
+    Properties:
+      PolicyName: !Sub '${AWS::StackName}-style-club'
+      Roles: [!Ref ExistingLambdaRoleName]
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem]
+            Resource: !GetAtt ClubTable.Arn
+          - Effect: Allow
+            Action: [secretsmanager:GetSecretValue]
+            Resource: !Ref IdentityHashSecret
+          - Effect: Allow
+            Action: [ses:GetContactList, ses:GetContact, ses:CreateContact, ses:UpdateContact, ses:ListContacts]
+            Resource: !Sub 'arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:contact-list/${ContactListName}'
+          - Effect: Allow
+            Action: [ses:SendEmail]
+            Resource: !Ref SenderIdentityArn
+            Condition:
+              StringEquals:
+                ses:FromAddress: !Ref FromEmailAddress
+  WeeklySchedule:
+    Type: AWS::Events::Rule
+    Properties:
+      Description: Start an approved weekly campaign. Empty, expired or unapproved campaigns are skipped.
+      ScheduleExpression: !Ref WeeklyCron
+      State: !If [SchedulesEnabled, ENABLED, DISABLED]
+      Targets:
+        - Id: StyleClubWeekly
+          Arn: !Ref ExistingLambdaArn
+          Input: '{"source":"pajamasdog.style-club","detail-type":"PajamasDog Weekly Style Club","detail":{"trigger":"weekly"}}'
+          RetryPolicy:
+            MaximumRetryAttempts: 2
+            MaximumEventAgeInSeconds: 3600
+  RecoverySchedule:
+    Type: AWS::Events::Rule
+    Properties:
+      Description: Resume a bounded/interrupted approved campaign; recipient claims prevent repeat sends. A completed campaign is a no-op.
+      ScheduleExpression: 'rate(1 hour)'
+      State: !If [SchedulesEnabled, ENABLED, DISABLED]
+      Targets:
+        - Id: StyleClubRecovery
+          Arn: !Ref ExistingLambdaArn
+          Input: '{"source":"pajamasdog.style-club","detail-type":"PajamasDog Weekly Style Club","detail":{"trigger":"recovery"}}'
+          RetryPolicy:
+            MaximumRetryAttempts: 2
+            MaximumEventAgeInSeconds: 3600
+  WeeklyPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref ExistingLambdaArn
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt WeeklySchedule.Arn
+  RecoveryPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref ExistingLambdaArn
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt RecoverySchedule.Arn
+Outputs:
+  StyleClubTable:
+    Value: !Ref ClubTable
+  StyleClubContactList:
+    Value: !Ref ContactList
+  StyleClubTopic:
+    Value: weekly-style
+  StyleClubHashSecretArn:
+    Value: !Ref IdentityHashSecret
+  WeeklyRuleArn:
+    Value: !GetAtt WeeklySchedule.Arn
+  RecoveryRuleArn:
+    Value: !GetAtt RecoverySchedule.Arn

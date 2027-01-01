@@ -53,7 +53,7 @@
 </header>
 <main id="main" class="two"></main>
 <footer><a href="/" class="flogo" aria-label="PajamasDog home"><img src="img/logo2/bone.webp?v=5" alt="" aria-hidden="true"></a>Sold and shipped by PajamasDog. <a href="returns.html" style="text-decoration:underline">Shipping &amp; Returns</a> · <a href="privacy.html" style="text-decoration:underline">Privacy</a><br><small style="opacity:.6">As an Amazon Associate we earn from qualifying purchases. Some links to partner shops are affiliate links.</small></footer>
-<script src="shop.js?v=22"></script>
+<script src="shop.js?v=20270101"></script>
 <script src="welcome.js?v=2"></script>
 <script src="sizes_data.js?v=2"></script>
 <script src="sizes_extra.js?v=1"></script>
@@ -74,19 +74,19 @@
             : look ? `<img src="${look}" alt="${p.name}"><span class="tag mine">Similar pick</span>` : visualOf(p);
   const ci0 = Math.max(0, Math.min((p.colors||[]).length-1, +(q.get('c')||0)));
   const shop = shopName(p);
-  // 11-29 형님: show everyone how Custom works — a real AI-embroidered sample (made once), done after payment
-  const HOWTO = `<a class="howto" href="name.html?id=${encodeURIComponent(p.id)}"><span class="ba"><img src="img/p/ai_name_before.webp" alt="Hat before"><i>→</i><img src="img/p/ai_name_sample.webp" alt="Same hat with the name Cola embroidered by AI"></span>
-    <span class="ht"><b>✨ Custom: your pet's name, made into the item</b><small>Type the name and see a quick preview now. After you order, our AI puts the name right onto the product like this example, and we make it.</small></span></a>`;
-  // 11-29 형님: a name saved on name.html for this item shows here and rides along into the bag
+  // Only eligible items include physical printing or engraving; other names are photo previews.
+  const PERSONALIZED = !!p.custom_required;
+  const METHOD = p.pf?.how === 'engrave' ? 'engraved' : 'printed';
+  const HOWTO = `<a class="howto" href="name.html?id=${encodeURIComponent(p.id)}"><span class="ht"><b>${PERSONALIZED ? 'Your pet\'s name, ' + METHOD + ' on this item' : 'Name photo preview only'}</b><small>${PERSONALIZED ? 'Choose your pet\'s name, lettering and colour. The required name fee is included in the displayed price. Preview placement is illustrative; the name is made within this item\'s print or engraving area.' : 'Add a name to the product photo for fun. This item ships without the previewed name; physical name customisation is not available on this item.'}</small></span></a>`;
   const NAMED = (() => { try { return JSON.parse(localStorage.getItem('pd:custom:' + p.id) || 'null'); } catch (e) { return null; } })();
-  const CUSTOM_BTN = `<a class="btn ghost" id="custom" href="name.html?id=${encodeURIComponent(p.id)}">${NAMED ? '✏️ Name: ' + String(NAMED.name).replace(/[<>&"]/g, '') + ' — edit' : '✏️ Custom — add your pet\'s name'}</a>`;
+  const CUSTOM_BTN = `<a class="btn ghost" id="custom" href="name.html?id=${encodeURIComponent(p.id)}">${NAMED ? '✏️ ' + (PERSONALIZED ? 'Name: ' : 'Photo preview: ') + String(NAMED.name).replace(/[<>&"]/g, '') + ' — edit' : PERSONALIZED ? '✏️ Add your pet\'s name to this item' : '✏️ Try a name on the photo — preview only'}</a>`;
   const live = p.src && p.src!=='sample';
   main.innerHTML = `
     <div><div class="pic">${pic}${(tried||look||p.src==='pd')?'':`<span class="tag">${shopBadge(p.src||"sample", p.id, p.badge)}</span>`}</div>${p.src==='pd' ? HOWTO : ''}</div>
     <div class="info">
       <h1>${p.name}</h1>
       <p>${p.note||''}</p>
-      ${p.src==='pd' ? `<div class="price"><span id="pr">${p.price_max>p.price?'<small style="margin:0 4px 0 0">from</small>':''}$${p.price.toFixed(2)}</span>${p.custom_required ? ` <small style="color:#77c7e3;opacity:1">+ $${p.custom_fee.toFixed(2)} custom name</small>` : ''} <small>Free shipping · US 7–12 days · Canada 7–15 days</small></div>${p.pop>=100?`<p class="hot2">🔥 Carried by ${p.pop.toLocaleString('en-US')} pet shops worldwide</p>`:''}
+      ${p.src==='pd' ? `<div class="price"><span id="pr">${p.price_max>p.price?'<small style="margin:0 4px 0 0">from</small>':''}$${priceWithCustomization(p).toFixed(2)}</span>${p.custom_required ? ` <small style="color:#77c7e3;opacity:1">includes $${p.custom_fee.toFixed(2)} custom name</small>` : ''} <small>Free shipping · US 7–12 days · Canada 7–15 days</small></div>${p.pop>=100?`<p class="hot2">🔥 Carried by ${p.pop.toLocaleString('en-US')} pet shops worldwide</p>`:''}
       ${(p.colors||[]).length>1 ? `<div class="lbl2">Color</div><div class="sizes cols">${p.colors.map((c,i)=>`<button class="chip${i===ci0?' on':''}" data-c="${i}">${c}</button>`).join('')}</div>` : ''}
       ${(p.sizes||[]).length ? `<div class="lbl2">Size</div><div class="sizes szs"></div>${p.cat==='pajamas' ? breedFitHTML(p) + sizeFinderHTML() : ''}` : ''}` : ''}
       <div class="ship">${p.src==='pd' ? 'Sold by PajamasDog. All sales final — <a href="returns.html" style="text-decoration:underline">Shipping &amp; Returns</a>.' : live ? `Sold, shipped and returned by ${shop}.` : 'Coming soon.'}${p.look && !look && !tried ? ' Photo shows a similar style.' : ''}</div>
@@ -119,16 +119,18 @@
   const colorIdx = () => +(main.querySelector('.cols .on')?.dataset.c || 0);
   let size = q.get('size') || '';
   const drawSizes = () => {
-    const box = main.querySelector('.szs'); if(!box) return;
-    const st = inStock(p, colorIdx());
-    if(!st.includes(size)) size = '';
-    box.innerHTML = (p.sizes||[]).map(z => `<button class="chip${z===size?' on':''}"${st.includes(z)?'':' disabled title="Sold out in this color"'} data-z="${z}">${z}</button>`).join('');
+    const box = main.querySelector('.szs');
+    if (box) {
+      const st = inStock(p, colorIdx());
+      if(!st.includes(size)) size = '';
+      box.innerHTML = (p.sizes||[]).map(z => `<button class="chip${z===size?' on':''}"${st.includes(z)?'':' disabled title="Sold out in this color"'} data-z="${z}">${z}</button>`).join('');
+    }
     const one = !(p.sizes||[]).length;
     PRICES.then(P => {
       const v = (one || size) ? priceSync(P, p, colorIdx(), size) : null, pr = main.querySelector('#pr');
-      if(pr && v) pr.textContent = '$' + v.toFixed(2);
-      else if(pr) pr.innerHTML = (p.price_max>p.price ? '<small style="margin:0 4px 0 0">from</small>' : '') + '$' + p.price.toFixed(2);
-      main.querySelector('#buy') && (main.querySelector('#buy').textContent = !CHECKOUT_API ? 'Checkout opens soon' : one ? `Buy now · $${(v||p.price).toFixed(2)}` : size ? `Buy now · ${size} · $${(v||p.price).toFixed(2)}` : 'Pick a size');
+      if(pr && v) pr.textContent = '$' + priceWithCustomization(p, v).toFixed(2);
+      else if(pr) pr.innerHTML = (p.price_max>p.price ? '<small style="margin:0 4px 0 0">from</small>' : '') + '$' + priceWithCustomization(p).toFixed(2);
+      main.querySelector('#buy') && (main.querySelector('#buy').textContent = !CHECKOUT_API ? 'Checkout opens soon' : one ? `Buy now · $${priceWithCustomization(p, v || p.price).toFixed(2)}` : size ? `Buy now · ${size} · $${priceWithCustomization(p, v || p.price).toFixed(2)}` : 'Pick a size');
     });
   };
   drawSizes();
@@ -155,10 +157,11 @@
   main.querySelector('#gift')?.addEventListener('click', async () => {
     if(!size && (p.sizes||[]).length){ main.querySelector('.sf')?.setAttribute('open',''); main.querySelector('.szs')?.scrollIntoView({block:'center', behavior:'smooth'}); return; }
     const P = await PRICES, v = priceSync(P, p, colorIdx(), size) || p.price;
-    GiftBuilder.open({photo: mainImg?.getAttribute('src') || p.img, total: v,
-      onBuy: gift => payDirect([{id:p.id, size, c:colorIdx()}], 'none', gift)});
+    GiftBuilder.open({photo: mainImg?.getAttribute('src') || p.img, total: priceWithCustomization(p, v),
+      onBuy: gift => payDirect([{id:p.id, size, c:colorIdx(), custom: NAMED || undefined}], 'none', gift)});
   });
 })();
 </script>
 </body>
 </html>
+

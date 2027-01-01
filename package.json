@@ -1,0 +1,20 @@
+{
+  "name": "pajamasdog-storefront-services",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --loader ./tests/aws-loader.mjs --test tests/*.test.mjs",
+    "test:reports": "python3 -m unittest discover -s tests -p '*_test.py'",
+    "build:lambda": "python3 tools/build_lambda_package.py"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "3.1200.0",
+    "@aws-sdk/client-s3": "3.1200.0",
+    "@aws-sdk/client-secrets-manager": "3.1200.0",
+    "@aws-sdk/client-sesv2": "3.1200.0",
+    "@aws-sdk/client-sqs": "3.1200.0",
+    "@aws-sdk/lib-dynamodb": "3.1200.0",
+    "@aws-sdk/s3-request-presigner": "3.1200.0"
+  }
+}

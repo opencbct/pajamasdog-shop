@@ -1,0 +1,39 @@
+name: Storefront and service checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: storefront-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - run: npm run test:reports
+      - run: node --check discover.mjs && node --check shop.js
+      - run: npm run build:lambda
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pajamasdog-lambda-reviewed-source
+          path: build/pajamasdog-lambda.zip
+          if-no-files-found: error
+          retention-days: 7

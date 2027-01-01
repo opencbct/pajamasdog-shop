@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en" data-asset-base="https://pajamasdog.com/" data-checkout-api="https://6l5lt5zx2k7jra6ynbmmd32usm0nhbay.lambda-url.us-east-1.on.aws">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#11131e">
+  <meta name="description" content="Find a look with a little more personality. Explore dog outfits and accessories, choose a breed model, compare real prices, and save your favorites.">
+  <title>Discover their next look — PajamasDog</title>
+  <link rel="icon" href="https://pajamasdog.com/favicon.ico?v=6" sizes="48x48">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="discover.css?v=1">
+  <script defer src="track.js?v=1"></script>
+  <script defer src="shop.js?v=20270101"></script>
+  <script type="module" src="discover.mjs?v=1"></script>
+</head>
+<body>
+  <a class="skip-link" href="#discoveryFeed">Skip to the looks</a>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z"/><path d="m20 2 .7 2.3L23 5l-2.3.7L20 8l-.7-2.3L17 5l2.3-.7L20 2Z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.6 5.6 0 0 0-7.9 0l-.9.9-.9-.9a5.6 5.6 0 0 0-7.9 7.9L12 21l8.8-8.5a5.6 5.6 0 0 0 0-7.9Z"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 7h14l1 14H4L5 7Z"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M5 13v7h14v-7"/></symbol>
+    <symbol id="i-compare" viewBox="0 0 24 24"><rect x="3" y="5" width="7" height="14" rx="2"/><rect x="14" y="5" width="7" height="14" rx="2"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-paw" viewBox="0 0 24 24"><path d="M7 14c1.6-1.8 2.5-3 5-3s3.4 1.2 5 3c2 2.3 2.5 6-1 6-1.7 0-2.7-1-4-1s-2.3 1-4 1c-3.5 0-3-3.7-1-6Z"/><ellipse cx="4.5" cy="9" rx="2" ry="3" transform="rotate(-22 4.5 9)"/><ellipse cx="9" cy="5" rx="2" ry="3"/><ellipse cx="15" cy="5" rx="2" ry="3"/><ellipse cx="19.5" cy="9" rx="2" ry="3" transform="rotate(22 19.5 9)"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="wordmark" href="discover.html" aria-label="PajamasDog discover">
+        <span class="brand-mark" aria-hidden="true"><svg><use href="#i-paw"/></svg></span>
+        <span>pajamas<span class="brand-light">dog</span><span class="brand-dot">.</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-current" href="discover.html" aria-current="page">Discover</a>
+        <button type="button" id="wardrobeNav">Saved looks <span id="savedNavCount" hidden>0</span></button>
+        <a href="#stores">Explore stores</a>
+      </nav>
+      <div class="header-actions">
+        <label class="destination-control"><svg aria-hidden="true"><use href="#i-globe"/></svg><span class="sr-only">Delivery destination</span><select id="destination" aria-label="Delivery destination"></select><svg class="select-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></label>
+        <button type="button" class="icon-button mobile-saved" id="savedMobile" aria-label="View saved looks"><svg aria-hidden="true"><use href="#i-heart"/></svg></button>
+        <a class="icon-button header-bag" href="cart.html" aria-label="Open your shopping bag"><svg aria-hidden="true"><use href="#i-bag"/></svg><span id="headerBagCount" class="count-dot" hidden>0</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="discovery-intro" aria-labelledby="pageTitle">
+      <div class="intro-line"><div><p class="eyebrow">THE EVERYDAY DOG EDIT</p><h1 id="pageTitle">A look for every personality<span>.</span></h1></div><p class="intro-note">Pick a breed. Find your style.<br>A little more <em>them.</em></p></div>
+      <form class="style-composer" id="styleForm" role="search">
+        <div class="composer-icon" aria-hidden="true"><svg><use href="#i-spark"/></svg></div>
+        <div class="composer-field"><label for="stylePrompt">What's their style?</label><input type="search" id="stylePrompt" name="q" maxlength="300" autocomplete="off" placeholder="Cozy pink pajamas for a Maltese, under $35…" aria-describedby="styleHint"></div>
+        <button type="submit" class="composer-submit"><span>Find my style</span><svg aria-hidden="true"><use href="#i-spark"/></svg></button>
+      </form>
+      <div class="composer-under"><div class="taste-prompts" aria-label="Try a style"><span>Try a mood</span><button type="button" data-prompt="Cozy neutral pajamas">Cozy neutrals</button><button type="button" data-prompt="Pink accessories">A pop of pink</button><button type="button" data-prompt="Raincoat for rainy walks">Rainy-day walks</button><button type="button" data-prompt="Minimal neutral outfit under $35">Under $35</button></div><p id="styleHint">Style search · English + 한국어</p></div>
+    </section>
+
+    <section class="breed-section" aria-label="Choose your breed model">
+      <div class="breed-heading"><span>Your muse</span><button type="button" class="text-button" id="allBreeds">All breeds </button></div>
+      <div class="breed-strip" id="breedStrip"></div>
+      <p class="sr-only" id="breedDescription">Breed images are inspiration models. Choosing a breed does not guarantee product fit. Use the item's size chart.</p>
+    </section>
+
+    <section class="feed-section" aria-labelledby="feedTitle">
+      <div class="filter-bar">
+        <div class="filter-chips" role="group" aria-label="Filter products by category" id="categoryFilters">
+          <button type="button" class="filter-chip is-active" data-category="all" aria-pressed="true">For you</button>
+          <button type="button" class="filter-chip" data-category="pajamas" aria-pressed="false">Pajamas</button>
+          <button type="button" class="filter-chip" data-category="layers" aria-pressed="false">Cozy layers</button>
+          <button type="button" class="filter-chip" data-category="walkwear" aria-pressed="false">Walkwear</button>
+          <button type="button" class="filter-chip" data-category="accessories" aria-pressed="false">Accessories</button>
+          <button type="button" class="filter-chip" data-category="matching" aria-pressed="false">Matching</button>
+        </div>
+        <button type="button" class="save-filter" id="savedFilter" aria-pressed="false"><svg aria-hidden="true"><use href="#i-heart"/></svg>Saved <span id="savedCount">0</span></button>
+      </div>
+      <div class="feed-heading"><div><h2 id="feedTitle">Fresh finds for your best friend</h2><p id="resultSummary" role="status" aria-live="polite">Finding the good stuff…</p><p id="catalogReviewNote" class="catalog-review-note" hidden>Preview catalog · design, materials, brand, and service reviews are in progress.</p></div><label class="sort-control"><span class="sr-only">Sort products</span><select id="sortOrder"><option value="curated">Style picks</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select><svg aria-hidden="true"><use href="#i-chevron"/></svg></label></div>
+      <div id="activeSearch" class="active-search" hidden><span id="activeSearchText"></span><button type="button" id="clearSearch" aria-label="Clear style search"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <div id="shippingNotice" class="shipping-notice" hidden></div>
+      <div id="feedState" class="feed-state" role="status"><div class="loading-orbit" aria-hidden="true"></div><h3>Good looks are on their way.</h3><p>Loading the current catalog.</p></div>
+      <div class="discovery-feed" id="discoveryFeed" tabindex="-1" aria-label="Dog outfits and accessories"></div>
+      <div class="feed-bottom" id="feedBottom" hidden><div id="feedSentinel" aria-hidden="true"></div><button type="button" class="secondary-button" id="loadMore">More to love </button><p id="feedEnd" hidden>You're all caught up. A new mood can change the view.</p></div>
+    </section>
+
+    <section class="style-club-section" aria-labelledby="styleClubTitle"><div class="style-club-copy"><p class="eyebrow">THE PAJAMASDOG STYLE CLUB</p><h2 id="styleClubTitle">A little inspiration.<br>A very good inbox.</h2><p>New arrivals, recommended looks, and member news.<br>One thoughtful edit a week, after you confirm.</p><span>Member benefits shared when available.</span></div><form id="styleClubForm" class="style-club-form"><label for="styleClubEmail">Your email</label><div class="style-club-input"><input id="styleClubEmail" name="email" type="email" placeholder="you@example.com" autocomplete="email" required maxlength="254"><button type="submit" class="primary-button" id="styleClubJoin" disabled>Join the club </button></div><label class="club-consent"><input id="styleClubConsent" name="consent" type="checkbox" required><span>Yes, send me the weekly PajamasDog style edit and member updates by email.</span></label><input type="text" name="hp" id="styleClubHP" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="club-privacy">Confirm your email to join. Unsubscribe at any time. <a href="privacy.html">Privacy</a></p><p id="styleClubStatus" class="club-status" role="status" aria-live="polite">Email registration is being checked.</p></form></section>
+
+    <section class="stores-section" id="stores" aria-labelledby="storesTitle"><div><p class="eyebrow">MORE PLACES TO FIND YOUR STYLE</p><h2 id="storesTitle">Explore beyond the edit</h2><p>Browse real retailers. Each store confirms its own products, prices, and delivery to your region.</p></div><div class="store-links" id="storeLinks"></div><p class="store-disclosure">Retailer searches are separate from your PajamasDog bag. Some links may earn us a commission.</p></section>
+  </main>
+
+  <footer class="site-footer"><a class="footer-brand" href="discover.html">pajamasdog.</a><p>For the little personalities in our lives.</p><nav aria-label="Help and policies"><a href="sizeguide.html">Size guide</a><a href="returns.html">Delivery &amp; returns</a><a href="help.html">Help</a><a href="partners.html">Become a creator partner</a><a href="privacy.html">Privacy</a></nav><small>© <span id="year"></span> PajamasDog</small></footer>
+
+  <aside class="compare-tray" id="compareTray" aria-label="Product comparison" hidden><div class="compare-thumbnails" id="compareThumbs"></div><div class="compare-tray-label"><strong id="compareCount">Your shortlist</strong><span>Compare price &amp; delivery</span></div><button type="button" class="primary-button" id="openCompare">Compare <svg aria-hidden="true"><use href="#i-compare"/></svg></button><button type="button" class="icon-button" id="clearCompare" aria-label="Clear comparison"><svg aria-hidden="true"><use href="#i-close"/></svg></button></aside>
+
+  <dialog class="breed-dialog" id="breedDialog" aria-labelledby="breedDialogTitle"><div class="dialog-top"><div><p class="eyebrow">NO PHOTO UPLOAD NEEDED</p><h2 id="breedDialogTitle">Who's your muse?</h2></div><button type="button" class="icon-button" data-close-dialog aria-label="Close breed chooser"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div><p class="dialog-subtitle">Choose a breed model to build your look around.</p><label class="breed-search"><span class="sr-only">Search breeds in English or Korean</span><input type="search" id="breedSearch" placeholder="Find a breed · 견종 검색" autocomplete="off"></label><div class="breed-grid" id="breedGrid"></div><p class="fine-print">Inspiration imagery. Product sizing depends on your dog's measurements.</p></dialog>
+
+  <dialog class="product-dialog" id="productDialog" aria-labelledby="productTitle"><button type="button" class="icon-button dialog-close" data-close-dialog aria-label="Close product details"><svg aria-hidden="true"><use href="#i-close"/></svg></button><div id="productDetail"></div></dialog>
+
+  <dialog class="comparison-dialog" id="comparisonDialog" aria-labelledby="comparisonTitle"><div class="dialog-top"><div><p class="eyebrow">THE SHORTLIST</p><h2 id="comparisonTitle">Find your favorite fit.</h2></div><button type="button" class="icon-button" data-close-dialog aria-label="Close product comparison"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div><p class="dialog-subtitle">Compare selected options in USD. Each retailer has its own checkout.</p><div class="comparison-grid" id="comparisonGrid"></div></dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <noscript><div class="no-script">Turn on JavaScript to filter looks and choose product options. You can still visit the <a href="index.html">original shop</a> or read the <a href="sizeguide.html">size guide</a>.</div></noscript>
+</body>
+</html>

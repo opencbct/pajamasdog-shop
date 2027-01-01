@@ -26,9 +26,9 @@ p{opacity:.8;margin:0 0 12px;line-height:1.5}
 </header>
 <main id="order">
   <div class="big">🐾</div>
-  <h1>Thank <b>you!</b></h1>
-  <p>Your order is in. A receipt is on its way to your email.</p>
-  <p>Your pet's new outfit ships in 1–3 days and arrives in about 7–12 days. We'll email the tracking number.</p>
+  <h1 id="orderTitle">Checking your <b>payment…</b></h1>
+  <p id="orderMsg" role="status">Please wait while we confirm your payment securely.</p>
+  <p id="orderNext" hidden>We'll email your order confirmation and send tracking when your parcel ships.</p>
   <div id="giftShare" style="display:none;background:var(--card);border-radius:18px;padding:18px;margin:18px 0 6px">
     <div style="font-size:40px">🎁</div>
     <p style="opacity:1;margin:4px 0 6px">Your gift link<span id="gTo"></span> is ready.</p>
@@ -52,10 +52,41 @@ p{opacity:.8;margin:0 0 12px;line-height:1.5}
   <p id="packMsg">Checking your payment…</p>
   <div class="acts"><a class="btn" href="show.html">Back to the AI fashion show</a></div>
 </main>
-<script src="shop.js?v=22"></script>
+<script src="shop.js?v=20270101"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="qr.js?v=1"></script>
 <script src="gift.js?v=1"></script>
+<script>
+// A success-page visit is not proof of payment. Keep the bag until Stripe confirms it.
+(async () => {
+  const q = new URLSearchParams(location.search); if (q.get('pack')) return;
+  const s = q.get('s') || '', msg = document.getElementById('orderMsg'), title = document.getElementById('orderTitle');
+  const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 15000);
+  try {
+    const r = await fetch(CHECKOUT_URL + '/order-verify?s=' + encodeURIComponent(s), {cache:'no-store', signal:controller.signal});
+    const j = await r.json();
+    if (!r.ok || !j.ok) {
+      title.textContent = 'Payment not confirmed yet';
+      msg.textContent = 'Please refresh in a minute. If you already paid, do not pay again; contact info@opencbct.com if this continues.';
+      return;
+    }
+    title.textContent = 'Thank you!'; msg.textContent = 'Your payment is confirmed. We will email your order confirmation.';
+    document.getElementById('orderNext').hidden = false;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem('pd:checkout') || 'null');
+      if (saved?.id === s) {
+        if (saved.bag && JSON.stringify(bagGet()) === saved.bag) bagSet([]);
+        sessionStorage.removeItem('pd:checkout');
+      }
+    } catch(e){}
+  } catch(e) {
+    title.textContent = 'Could not check your payment';
+    msg.textContent = 'Connection problem. Please refresh this page. If you already paid, do not pay again.';
+  } finally {
+    clearTimeout(timer);
+  }
+})();
+</script>
 <script>
 // 11-26: gift orders → show the unboxing link to share (server checks the order is paid and is a gift).
 (async () => {
@@ -111,3 +142,4 @@ p{opacity:.8;margin:0 0 12px;line-height:1.5}
 <footer><a href="/" class="flogo" aria-label="PajamasDog home"><img src="img/logo2/bone.webp?v=5" alt="" aria-hidden="true"></a>Need to cancel? <a href="help.html" style="text-decoration:underline">Order help</a> · Questions? <a href="mailto:info@opencbct.com" style="text-decoration:underline">info@opencbct.com</a> · <a href="privacy.html" style="text-decoration:underline">Privacy</a></footer>
 </body>
 </html>
+

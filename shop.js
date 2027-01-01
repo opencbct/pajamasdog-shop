@@ -27,6 +27,18 @@ const CHECKOUT_LIVE = true;
 const CHECKOUT_URL = 'https://6l5lt5zx2k7jra6ynbmmd32usm0nhbay.lambda-url.us-east-1.on.aws';
 const PREVIEW = (() => { try { if(new URLSearchParams(location.search).has('preview')) sessionStorage.setItem('pd:preview','1'); return !!sessionStorage.getItem('pd:preview'); } catch(e){ return false; } })();
 const CHECKOUT_API = (CHECKOUT_LIVE || PREVIEW) ? CHECKOUT_URL : '';
+// This is a presentation capability flag, never an authorization or payment check.
+// The native wrapper keeps an origin-only server URL; its explicit user agent
+// marker also works before the Capacitor bridge has finished initializing.
+function isPajamasNative(){
+  try {
+    const cap = window.Capacitor;
+    if (cap?.isNativePlatform?.() || ['ios','android'].includes(cap?.getPlatform?.())) return true;
+    if (/PajamasDogNative\/1\b/.test(navigator.userAgent || '')) return true;
+    if (new URLSearchParams(location.search).get('native') === '1') sessionStorage.setItem('pd:native', '1');
+    return sessionStorage.getItem('pd:native') === '1';
+  } catch(e) { return false; }
+}
 const SOURCES = {
   amazon:  {label:'Amazon',  regions:['US']},       // tracking tag goes in each product url
   coupang: {label:'Coupang', regions:['KR']},
@@ -49,12 +61,30 @@ const REGION = (() => {
 const canShip = p => (SOURCES[p.src||'sample']||{regions:[]}).regions.includes(REGION);
 
 let FEED = null;
+let PRODUCT_CATALOG = null;
+// A detail lookup is independent of browsing region: the shopper chooses the
+// delivery country later, and the server validates the actual checkout.
+function getCatalogProducts(){
+  if (!PRODUCT_CATALOG) PRODUCT_CATALOG = fetch('products/feed.json', {cache:'no-store'})
+    .then(r => { if (!r.ok) throw new Error('Product catalog unavailable'); return r.json(); })
+    .then(items => {
+      if (!Array.isArray(items)) throw new Error('Invalid product catalog');
+      const seen = new Set();
+      return items.filter(p => {
+        if (!p || typeof p.id !== 'string' || seen.has(p.id) || blocked(p) || BROKEN.has(p.id)) return false;
+        seen.add(p.id); return true;
+      });
+    })
+    .catch(error => { PRODUCT_CATALOG = null; throw error; });
+  return PRODUCT_CATALOG;
+}
 // 형님 11-25: no jumping out to other shops — show only items people can buy right here (Buy now, Stripe).
 const OFFSITE = new Set(['amazon']);
 const LUX_MIN = 40, TREND_MAX = 20;
 async function getProducts(cat, page){
   // 11-29: Amazon "shelf" cards (kinds we don't sell ourselves) are allowed; single Amazon items still stay off.
-  FEED = FEED || fetch('products/feed.json',{cache:'no-store'}).then(r=>r.json()).then(a=>a.filter((p,i) => !blocked(p) && !BROKEN.has(p.id) && (canShip(p) || p.shelf) && (!OFFSITE.has(p.src) || p.shelf) && a.findIndex(q => q.id===p.id)===i));
+  FEED = FEED || getCatalogProducts().then(a => a.filter(p => (canShip(p) || p.shelf) && (!OFFSITE.has(p.src) || p.shelf)))
+    .catch(error => { FEED = null; throw error; });
   // 11-29 형님 home boxes: luxury = the pricey group, trend = the low-price group
   const inCat = p => cat==='all' || p.cat===cat || (p.tags||[]).includes(cat) || (cat==='cats' && p.pet==='cat') || (cat==='dogs' && p.pet!=='cat' && (p.cat==='pajamas'||p.cat==='matching'))
     || (cat==='luxury' && p.src==='pd' && p.price>=LUX_MIN) || (cat==='trend' && p.src==='pd' && p.price<=TREND_MAX)
@@ -75,7 +105,7 @@ document.addEventListener('click', e => {
 });
 
 // One product by id (for detail + try-on pages).
-async function getProduct(id){ await getProducts('all',0); return (await FEED).find(p => p.id===id); }
+async function getProduct(id){ return (await getCatalogProducts()).find(p => p.id===id); }
 // Product picture: real image, or a color tile until an approved image exists.
 const visualOf = p => p.img ? `<img src="${p.img}" alt="${p.name}">` : `<div class="ph" style="--c:${p.color||'#f3c6d6'}"><span>🐾</span></div>`;
 // Partner badge: uses img/partners/<src>.svg when we have the partner's approved logo file; else the name.
@@ -109,6 +139,7 @@ const POSES = [
 const TRYON_API = 'https://3staw7j6iq44tfguagocjlpwta0yfppp.lambda-url.us-east-1.on.aws/';   // pajamasdog-ai Lambda (Runway)
 const fileToDataURL = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
 async function tryOn(photoFile, product, pose='sit'){
+  if(isPajamasNative()) throw new Error('AI image generation is not available in this app release. Explore the free breed sketch in Discover.');
   if(!TRYON_API || product.src === 'amazon') return {url: URL.createObjectURL(photoFile), preview:true};
   const r = await fetch(TRYON_API, {method:'POST', headers:{'content-type':'application/json'},
     body: JSON.stringify({photo: await fileToDataURL(photoFile), product: product.id, pose, pack: aiPackFor(1)})});
@@ -150,14 +181,23 @@ function aiUse(n){
   const rest = n - f, p = aiPack(); if(rest && p){ p.left = Math.max(0, p.left - rest); aiSet('pd:pack', JSON.stringify(p)); }
 }
 async function buyPack(){
+  if(isPajamasNative()){ alert('AI image purchases are not available in this app release.'); return; }
   if(!CHECKOUT_API){ alert('Checkout opens soon.'); return; }
   const r = await fetch(CHECKOUT_API.replace(/\/$/,'') + '/pack', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
-  const j = await r.json().catch(() => ({})); if(j.url) location.href = j.url; else alert(j.error || 'Checkout failed. Please try again.');
+  const j = await r.json().catch(() => ({}));
+  if(r.ok && /^https:\/\/checkout\.stripe\.com\//.test(j.url || '')) location.href = j.url;
+  else alert(j.error || 'Checkout failed. Please try again.');
 }
 
 // Pay for our own (pd) items. The server sets every price; the browser only sends ids + sizes.
 // 11-26: exact price per color + size (bigger sizes can cost more). Same mapping as server/checkout.mjs, data from tools/make_prices.py.
 const PRICES = fetch('products/prices.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+// Display the mandatory name fee consistently without changing checkout pricing.
+function priceWithCustomization(p, price = p.price) {
+  const cents = Math.round(Number(price) * 100);
+  const fee = p.custom_required ? Math.round(Number(p.custom_fee || 0) * 100) : 0;
+  return (cents + fee) / 100;
+}
 function priceSync(P, p, ci=0, size=''){
   const e = P && P[p.id]; if(!e) return p.price;
   const color = e.c[ci] || '';
@@ -236,23 +276,78 @@ function bagBadge(){
   a.textContent = `🛍 Bag · ${n}`;
 }
 document.addEventListener('DOMContentLoaded', () => { if(!/cart\.html/.test(location.pathname)) bagBadge(); });
-async function payDirect(lines, wrap='none', gift=null){
-  if(!CHECKOUT_API){ alert('Checkout opens soon.'); return; }
-  try { sessionStorage.setItem('pd:back', location.href); } catch(e){}   // Stripe "Back" -> studio.html -> back to this page
-  try { window.pdTrack && pdTrack('checkout', {n: lines.length, id: lines[0]&&lines[0].id}); } catch(e){}
-  // 11-29: custom-name items (Printify) need the name + the print file, drawn here with the same fonts the buyer saw.
-  const items = [];
-  for (const l of lines) {
-    const p = await getProduct(l.id); const it = {id:l.id, size:l.size||'', c:l.c||0, qty:1};
-    if (p && p.custom_required) {
-      if (!l.custom || !l.custom.name) { alert(`Add your pet's name for ${p.name} first.`); location.href = `name.html?id=${encodeURIComponent(p.id)}`; return; }
-      it.custom = {name: l.custom.name, font: l.custom.font, color: l.custom.color}; it.design = await printDesign(p, l.custom);
+let checkoutBusy = false, checkoutButtons = [];
+function checkoutState(busy) {
+  checkoutBusy = busy;
+  let status = document.getElementById('checkoutStatus');
+  if (busy) {
+    checkoutButtons = [...document.querySelectorAll('#buy, #pay, .gbuy, [data-checkout]')].filter(b => !b.disabled);
+    checkoutButtons.forEach(b => { b.disabled = true; b.setAttribute('aria-busy', 'true'); });
+    if (!status) {
+      status = document.createElement('div'); status.id = 'checkoutStatus'; status.setAttribute('role', 'status');
+      status.style.cssText = 'position:fixed;left:16px;right:16px;bottom:76px;z-index:1000;padding:16px;border-radius:14px;background:#211e2b;color:#fff;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.4)';
+      document.body.appendChild(status);
     }
-    items.push(it);
+    status.textContent = 'Opening secure checkout…';
+  } else {
+    checkoutButtons.forEach(b => { b.disabled = false; b.removeAttribute('aria-busy'); });
+    checkoutButtons = []; status?.remove();
   }
-  const r = await fetch(CHECKOUT_API.replace(/\/$/,'')+'/checkout', {method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({items, wrap, gift, ref: PD_REF})});
-  const j = await r.json(); if(j.url) location.href = j.url; else alert(j.error || 'Checkout failed. Please try again.');
+}
+// Returning from Stripe may restore this page from the browser's back/forward cache.
+window.addEventListener('pageshow', () => checkoutState(false));
+async function payDirect(lines, wrap='none', gift=null){
+  if(checkoutBusy) return;
+  if(!CHECKOUT_API){ alert('Checkout opens soon.'); return; }
+  if(!Array.isArray(lines) || !lines.length){ alert('Your bag is empty. Add an item first.'); return; }
+  const native = isPajamasNative(), nativeBrowser = window.Capacitor?.Plugins?.Browser;
+  if(native && !nativeBrowser?.open){ alert('Secure checkout is not ready in this app. Please try again after reopening the app.'); return; }
+  checkoutState(true);
+  let leaving = false, timer;
+  try {
+    const items = [];
+    for (const l of lines) {
+      const p = l && await getProduct(l.id);
+      if (!p || p.src !== 'pd') throw new Error('An item is no longer available. Please update your bag.');
+      if ((p.sizes || []).length && !p.sizes.includes(l.size)) throw new Error(`Please pick a size for ${p.name}.`);
+      const it = {id:l.id, size:l.size||'', c:l.c||0, qty:1};
+      if (p.custom_required) {
+        if (!String(l.custom?.name || '').trim()) { alert(`Add your pet's name for ${p.name} first.`); location.href = `name.html?id=${encodeURIComponent(p.id)}`; return; }
+        it.custom = {name: l.custom.name, font: l.custom.font, color: l.custom.color}; it.design = await printDesign(p, l.custom);
+      }
+      items.push(it);
+    }
+    try { sessionStorage.setItem('pd:back', location.href); } catch(e){}
+    const controller = new AbortController(); timer = setTimeout(() => controller.abort(), 30000);
+    const r = await fetch(CHECKOUT_API.replace(/\/$/,'')+'/checkout', {method:'POST', signal:controller.signal, headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({items, wrap, gift, ref: PD_REF})});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !/^https:\/\/checkout\.stripe\.com\//.test(j.url || '')) throw new Error(j.error || 'Checkout could not open. Please try again.');
+    // This event means a session was created, never that a payment was made.
+    try { window.pdTrack && pdTrack('checkout_created', {n: items.length, id: items[0].id}); } catch(e){}
+    try { sessionStorage.setItem('pd:checkout', JSON.stringify({id:j.id, bag:/\/cart\.html$/.test(location.pathname) ? JSON.stringify(lines) : null})); } catch(e){}
+    if(native){
+      // Physical goods may use Stripe. Keep its page outside our privileged
+      // WebView; closing that page is never treated as proof of payment.
+      await nativeBrowser.open({url:j.url, toolbarColor:'#15131c'});
+      let receipt = document.getElementById('nativeOrderStatus');
+      if(!receipt){
+        receipt = document.createElement('aside'); receipt.id = 'nativeOrderStatus';
+        receipt.setAttribute('role','status');
+        receipt.style.cssText = 'position:fixed;left:16px;right:16px;bottom:76px;z-index:1000;background:#211e2b;color:white;border-radius:14px;padding:16px;font:400 16px/1.5 sans-serif';
+        document.body.appendChild(receipt);
+      }
+      receipt.textContent = 'Checkout opened. After payment, check your order status. ';
+      const link = document.createElement('a'); link.href = 'thanks.html?s=' + encodeURIComponent(j.id || '');
+      link.textContent = 'Check order status'; link.style.cssText = 'color:#92d9e3;text-decoration:underline';
+      receipt.appendChild(link);
+    } else { leaving = true; location.href = j.url; }
+  } catch(e) {
+    alert(e.name === 'AbortError' || e instanceof TypeError ? 'Connection problem. Please try checkout again.' : e.message || 'Checkout could not open. Please try again.');
+  } finally {
+    clearTimeout(timer);
+    if (!leaving) checkoutState(false);
+  }
 }
 
 // ---- Real-order proof (11-25, after sanskartiwari.io): only real, paid Stripe orders; city + item + day, never names.
@@ -274,3 +369,4 @@ async function payDirect(lines, wrap='none', gift=null){
   // Christmas order-by note: only until the date passes
   const x = document.getElementById('xmas'); if(x && new Date() < new Date('2026-12-09T00:00:00')) x.hidden = false;
 })();
+
