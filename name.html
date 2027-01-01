@@ -45,11 +45,10 @@ canvas{cursor:grab}
 </header>
 <main>
   <h1>🏷️ Name <b>it</b></h1>
-  <p class="lead">Pick a real item, type your pet's name, drag it where you like.</p>
+  <p class="lead">Preview a name on a product photo. Physical printing or engraving is available only on eligible Custom Name items.</p>
   <div class="stage"><canvas id="cv" width="1080" height="1080"></canvas></div>
-  <p class="note" style="margin-top:6px">Drag the name to move it.</p>
-  <div class="howto2"><img src="img/p/ai_name_before.webp" alt=""><i>→</i><img src="img/p/ai_name_sample.webp" alt="AI example: the name Cola embroidered on a hat">
-    <p><b>How it really looks</b>This preview is quick. After you order, our AI puts the name right onto the product, like this hat — then we make it.</p></div>
+  <p class="note" id="nameHint" style="margin-top:6px">Drag the name to move it in the photo preview.</p>
+  <div class="howto2"><p id="nameNotice" role="status"><b>Photo preview</b>Select an item to see whether its name can be physically printed or engraved.</p></div>
   <div class="acts" id="topActs" style="margin-top:12px" hidden><button class="btn" id="keep">✓ Save name &amp; back to item</button></div>
 
   <div class="lbl">Pet's name</div>
@@ -68,7 +67,7 @@ canvas{cursor:grab}
     <button class="btn" id="save">Save &amp; share</button>
     <a class="btn ghost" id="see" href="/#shop">See this item</a>
   </div>
-  <p class="note">A playful preview on our real product photo — made on your phone, nothing uploaded. The AI picture is made after you order.</p>
+  <p class="note">The photo preview is made on your phone. Only items marked for physical customisation include the chosen name in the order; other items ship without it.</p>
 </main>
 <footer><a href="/" class="flogo" aria-label="PajamasDog home"><img src="img/logo2/bone.webp?v=5" alt="" aria-hidden="true"></a>© 2026 PajamasDog</footer>
 <script>
@@ -105,7 +104,14 @@ canvas{cursor:grab}
     if (!st.item || (!list.includes(st.item) && !st.fixed)) pick(list[0]); st.fixed = false;
     document.getElementById('thumbs').innerHTML = list.map(p => `<button class="th${p === st.item ? ' on' : ''}" data-id="${p.id}" aria-label="${p.name}" style="background-image:url('${p.img}')"></button>`).join(''); };
   document.getElementById('thumbs').onclick = e => { const b = e.target.closest('.th'); if (!b) return; pick(all.find(p => p.id === b.dataset.id)); thumbs(); };
-  function pick(p) { if (!p) return; st.item = p; const im = new Image(); if (!/^img\//.test(p.img)) im.crossOrigin = 'anonymous';
+  function pick(p) { if (!p) return; st.item = p;
+    document.getElementById('nameNotice').innerHTML = p.custom_required
+      ? '<b>Physical name customisation</b>Your chosen name will be ' + (p.pf?.how === 'engrave' ? 'engraved' : 'printed') + ' on this item. The product price includes the required name fee.'
+      : '<b>Photo preview only</b>This name is added to the photo for fun. This item ships without the previewed name.';
+    document.getElementById('nameHint').textContent = p.custom_required
+      ? 'Preview placement is illustrative. Production places the name within this item\'s print or engraving area.'
+      : 'Drag the name to move it in the photo preview.';
+    const im = new Image(); if (!/^img\//.test(p.img)) im.crossOrigin = 'anonymous';
     im.onload = () => { st.img = im; draw(); }; im.onerror = () => { if (im.crossOrigin) { im.crossOrigin = null; st.tainted = true; im.src = p.img + (p.img.includes('?') ? '&' : '?') + 'x=1'; } }; st.tainted = false; im.src = p.img;
     document.getElementById('see').href = 'product.html?id=' + encodeURIComponent(p.id); }
   chips('cats', CATS.map(c => [c[0], c[1]]), 'cat', false, thumbs); chips('fonts', FONTS, 'font'); chips('colors', COLORS, 'color', true);
@@ -139,13 +145,15 @@ canvas{cursor:grab}
     const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(customNow())); } catch (e) {}
       try { window.pdTrack && pdTrack('name_keep', { id: q.get('id') }); } catch (e) {} location.href = back; };
     document.getElementById('keep').onclick = keep;
-    const b = document.getElementById('save'); b.textContent = '✓ Save name & back to item'; b.onclick = keep;
+    const label = st.item?.custom_required ? '✓ Save name & back to item' : '✓ Save photo preview & back to item';
+    document.getElementById('keep').textContent = label;
+    const b = document.getElementById('save'); b.textContent = label; b.onclick = keep;
     document.getElementById('see').textContent = 'Back without saving'; document.getElementById('see').href = back;
   } else if (LINE >= 0) {
-    document.getElementById('keep').textContent = '✓ Save name to my bag';
+    document.getElementById('keep').textContent = st.item?.custom_required ? '✓ Save name to my bag' : '✓ Save photo preview to my bag';
     document.getElementById('keep').onclick = () => document.getElementById('save').click();
     [...document.querySelectorAll('.lbl')].find(l => l.textContent === 'Item').hidden = true;
-    const b = document.getElementById('save'); b.textContent = 'Save name to my bag';
+    const b = document.getElementById('save'); b.textContent = st.item?.custom_required ? 'Save name to my bag' : 'Save photo preview to my bag';
     document.getElementById('see').textContent = 'Back to bag'; document.getElementById('see').href = 'cart.html';
     b.onclick = () => { const bag = bagRead(); if (!bag[LINE]) { location.href = 'cart.html'; return; }
       bag[LINE].custom = customNow();

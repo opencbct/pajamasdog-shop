@@ -1,566 +1,108 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-asset-base="https://pajamasdog.com/" data-checkout-api="https://6l5lt5zx2k7jra6ynbmmd32usm0nhbay.lambda-url.us-east-1.on.aws">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="p:domain_verify" content="27baa18e641146744f032edc22ae068a"/>
-<title>PajamasDog — See your pet in pajamas</title>
-<meta name="description" content="Pajamas, clothes, beds, toys and gear for dogs and cats in one place. PajamasDog.">
-<link rel="icon" href="/favicon.ico?v=6" sizes="48x48">
-<link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png?v=6">
-<link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=4">
-<meta name="theme-color" content="#15131c">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600&family=Silkscreen&display=swap" rel="stylesheet">
-<style>
-:root{--pink:#ff3d7f;--ink:#2b2340;--soft:#15131c;--blue:#1fa7e0;--purple:#5b3fd6}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Nunito,system-ui,sans-serif;font-weight:300;color:#f3f1f8;background:var(--soft)}
-a{color:inherit;text-decoration:none}
-header{display:flex;align-items:center;justify-content:space-between;padding:16px 24px 12px;max-width:1200px;margin:0 auto}
-header img,header .hlogo{height:52px}
-header nav{display:flex;gap:28px;font-size:16px;font-weight:300}
-.hero{position:relative;max-width:1200px;width:calc(100% - 32px);margin:0 auto;border-radius:24px;overflow:hidden}
-.hero img,.hero video.bg{width:100%;height:78vh;max-height:720px;min-height:420px;object-fit:cover;object-position:center 60%;display:block}
-.sparkle{position:absolute;inset:0;pointer-events:none;overflow:hidden;mix-blend-mode:screen}
-.sparkle i{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,244,214,.95) 0,rgba(255,226,160,.55) 35%,rgba(255,210,140,0) 70%);opacity:0;animation:twinkle var(--d) ease-in-out var(--w) infinite}
-.sparkle i.star{background:radial-gradient(circle,#fff 0,rgba(255,255,255,.7) 12%,rgba(255,255,255,0) 40%),linear-gradient(transparent 47%,rgba(255,255,255,.8) 50%,transparent 53%),linear-gradient(90deg,transparent 47%,rgba(255,255,255,.8) 50%,transparent 53%)}
-@keyframes twinkle{0%,100%{opacity:0;transform:scale(.6)}45%{opacity:var(--o);transform:scale(1)}60%{opacity:calc(var(--o)*.6)}}
-@media (prefers-reduced-motion:reduce){.sparkle{display:none}}
-.snow{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
-.snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:var(--o);filter:blur(var(--b));animation:fall var(--d) linear var(--w) infinite}
-@keyframes fall{0%{transform:translate(0,-10px)}25%{transform:translate(var(--x),25vh)}50%{transform:translate(0,50vh)}75%{transform:translate(var(--x),75vh)}100%{transform:translate(0,105vh)}}
-@media (prefers-reduced-motion:reduce){.snow{display:none}}
-.hero .txt{z-index:2}
-.hero .txt{position:absolute;left:0;right:0;bottom:0;padding:28px 20px 30px;background:linear-gradient(transparent,rgba(30,20,45,.72));color:#fff}
-.hero h1{font-weight:300;font-size:clamp(34px,7vw,64px);line-height:1.05;letter-spacing:-.5px}
-.hero h1 b{font-weight:600;color:#77c7e3}
-.hero p{margin-top:8px;font-size:17px;opacity:.95}
-.partners{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px;font-size:13px}
-.partners span{opacity:.75;margin-right:2px}
-.partners a{cursor:pointer;font-weight:600;letter-spacing:.3px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.16);backdrop-filter:blur(6px)}
-@media(min-width:768px){.partners{position:absolute;right:20px;bottom:30px;margin:0}}
-.cats-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:16px;padding-bottom:4px;max-width:100%}
-.cats-row::-webkit-scrollbar{display:none}
-.cats-row a{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:66px;padding:10px 8px;border-radius:18px;background:rgba(255,255,255,.14);backdrop-filter:blur(6px);font-size:13px;font-weight:400}
-.cats-row a:first-child{background:var(--pink)}
-.cats-row a span{font-size:26px;line-height:1}
-.tag:has(img.plg){background:none!important;padding:0!important;box-shadow:none!important}
-.tag img.plg{filter:none}
-.tag img.plg{height:18px!important;opacity:1;width:auto!important;max-width:none!important;aspect-ratio:auto!important;object-fit:contain!important;display:block;border-radius:0!important}
-.row.fun>*{flex:0 0 62%}
-@media(min-width:768px){.row.fun>*{flex:0 0 27%}}
-.fun-c{position:relative;border-radius:22px;padding:18px 16px 16px;min-height:190px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;color:#fff;background:linear-gradient(140deg,var(--c1),var(--c2));overflow:hidden}
-.fun-c .e{position:absolute;top:12px;left:14px;font-size:42px}
-.fun-c b{font-weight:600;font-size:18px;line-height:1.15}
-.fun-c>span:not(.e){font-size:13px;opacity:.9}
-.fun-c i{position:absolute;top:14px;right:14px;font-style:normal;font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.25)}
-.fun-c.live i{background:#fff;color:#15131c;font-weight:600}
-.fun-c:not(.live){opacity:.75}
-.fun-c.pic{background:linear-gradient(transparent 35%,rgba(20,14,30,.8)),var(--bg) center 30%/cover}
-/* 11-24 Maltese AI clip as card background */
-.fun-c.vid{opacity:1}.fun-c.vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}.fun-c.vid::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(20,14,30,.78))}.fun-c.vid>*:not(video){position:relative;z-index:1}.fun-c.vid .e,.fun-c.vid i{position:absolute;z-index:1}
-.kicker{display:inline-block;font-size:13px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.16);backdrop-filter:blur(6px);margin-bottom:10px}
-.btn.big{font-size:19px;padding:16px 30px;cursor:pointer}
-/* 11-24: big centered Photo / Video upload buttons */
-.upl{display:flex;gap:22px;justify-content:center;margin:18px 0 8px}
-.hero .txt p.sub,.hero .txt .cline{text-align:center;margin-left:auto;margin-right:auto}.hero .txt .cline{max-width:100%}
-/* 11-29 형님: no words, refined line icons on frosted-glass circles */
-.upbtn{width:78px;height:78px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;
-  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.55);-webkit-backdrop-filter:blur(6px) saturate(130%);backdrop-filter:blur(6px) saturate(130%);
-  box-shadow:0 10px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .2s ease,background .2s ease}
-.upbtn svg{width:34px;height:34px;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-.upbtn:hover,.upbtn:focus-visible{background:rgba(119,199,227,.85);border-color:#bfe6f4;box-shadow:0 10px 32px rgba(119,199,227,.55);transform:translateY(-2px)}
-.upbtn:active{transform:scale(.95)}
-.btn.big span{font-size:22px;margin-right:8px;vertical-align:-2px}
-.hero .privacy{font-size:12px;opacity:.7;margin-top:10px}
-.hero .privacy.fine{font-size:10.5px;line-height:1.35;opacity:.62;max-width:520px;font-weight:300}
-.catc-row{padding:0 16px 8px}
-/* 11-29 형님: "Shop by" boxes — photo icon squares, smaller than product cards, one endless row drifting left */
-.shopby{padding:16px 16px 14px;gap:12px}
-.row.shopby>.sb{flex:0 0 92px;}
-.sb{flex:0 0 92px;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;text-decoration:none;scroll-snap-align:start}
-.sb i{display:block;width:92px;height:92px;border-radius:22px;background:#2a2636 center/cover no-repeat;box-shadow:0 4px 14px rgba(0,0,0,.35);position:relative;overflow:hidden}
-.sb i.ic{display:flex;align-items:center;justify-content:center;font-size:40px;font-style:normal;background:linear-gradient(140deg,var(--a),var(--b))}
-.sb span{font-size:13px;font-weight:300;letter-spacing:.2px;white-space:nowrap}
-.sb i{transition:transform .35s ease,box-shadow .35s ease}
-.sb:hover i{transform:translateY(-4px) scale(1.06);box-shadow:0 0 0 3px #77c7e3,0 12px 26px rgba(119,199,227,.45)}
-.sb.on i{transform:scale(1.18);box-shadow:0 0 0 3px #77c7e3,0 14px 30px rgba(119,199,227,.5)}
-.sb.on span{opacity:1;font-weight:400}
-@media(min-width:900px){.row.shopby>.sb{flex-basis:112px}.sb i{width:112px;height:112px}}
-.catc{position:relative;flex:0 0 38%;aspect-ratio:1;border-radius:20px;overflow:hidden;background:#353049 center/cover;scroll-snap-align:start;display:flex;align-items:flex-end;color:#fff}
-.catc::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(20,14,30,.82))}
-.catc b{position:relative;z-index:1;padding:0 12px 12px;font-weight:600;font-size:16px;line-height:1.15}
-.catc b small{display:block;font-weight:400;font-size:12px;opacity:.8}
-@media(min-width:768px){.catc{flex:0 0 15%}}
-.cats-row.under{padding:0 16px;margin-top:0}
-.cats-row.under a{background:var(--card)}
-.cats-row.under a:first-child{background:var(--card)}
-@media(max-width:600px){.hero .btn{display:block;text-align:center;margin:12px 0 0}.hero .btn.ghost{margin-left:0}}
-.btn.pet span{font-size:22px;margin-right:8px;vertical-align:-2px}
-.btn.ghost{background:rgba(255,255,255,.16);box-shadow:none;animation:none;margin-left:8px;backdrop-filter:blur(6px)}
-.btn{display:inline-block;margin-top:18px;padding:14px 30px;border-radius:999px;background:var(--pink);color:#fff;font-weight:600;font-size:17px;box-shadow:0 6px 18px rgba(255,61,127,.45);animation:pump 3s ease-in-out infinite}
-@keyframes pump{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
-section{max-width:1200px;margin:0 auto;padding:36px 16px}
-h2{font-weight:300;font-size:28px;margin-bottom:16px}
-.chips{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 18px;padding:2px 16px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
-.chips::-webkit-scrollbar{display:none}.chips .chip{flex:0 0 auto;scroll-snap-align:start;white-space:nowrap}
-@media(min-width:900px){.chips{flex-wrap:wrap;overflow:visible;margin:0 0 18px;padding:0}}
-.chip{padding:8px 16px;border-radius:999px;background:#26222f;font-size:15px;cursor:pointer;border:0;font-family:inherit;font-weight:300;color:#f3f1f8}
-.chip.on{background:#fff;color:#15131c}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-#grid{overflow-x:clip}#grid>*{transition:transform .35s ease-out;will-change:transform}
-@media(prefers-reduced-motion:reduce){#grid>*{transform:none!important}}
-@media(min-width:768px){.grid{grid-template-columns:repeat(4,1fr);gap:18px}}
-.card{background:#221f2d;border-radius:20px;overflow:hidden;position:relative}
-/* 11-26 형님: product card = file folder; the logo sits on the folder tab */
-#grid .card,.row .card{background:rgba(255,255,255,.12);box-shadow:none;overflow:visible;margin-top:30px;border-top-left-radius:0}
-#grid .card>.pw>.tag,.row .card>.pw>.tag{height:30px;display:flex!important;align-items:center;padding:0 16px 0 12px!important;background:rgba(255,255,255,.12)!important;box-shadow:none!important;border-radius:12px 12px 0 0!important}
-#grid .card>.pw>.tag::after,.row .card>.pw>.tag::after{content:"";position:absolute;right:-14px;bottom:0;width:14px;height:14px;background:radial-gradient(circle at 100% 0,transparent 13.5px,rgba(255,255,255,.12) 14px)}
-#grid .card .tag img.plg,.row .card .tag img.plg{height:15px!important;filter:none;opacity:1}
-.tag img.plg-partner{opacity:1!important;filter:none!important} /* Amazon: no colour change */
-.card img{width:calc(100% - 16px);margin:8px 8px 0;aspect-ratio:1/1;object-fit:cover;display:block;border-radius:16px}
-.card .cap{padding:10px 14px 14px}
-.card .cap b{font-weight:400;font-size:16px;display:block}
-.card .cap span{font-size:13px;opacity:.65}
-.pw{display:block}
-.tag{position:absolute;top:-30px;left:0;z-index:1;color:#15131c;background:rgba(255,255,255,.92);border-radius:999px;padding:4px 10px;font-size:12px}
-.sec{max-width:1200px;margin:0 auto;padding:30px 0 6px}
-.sec .hd{display:flex;align-items:baseline;justify-content:space-between;padding:0 16px;margin-bottom:12px}
-.sec .hd h2{margin:0;font-size:26px}
-.sec .hd a{font-size:15px;color:var(--pink)}
-.row{display:flex;gap:12px;overflow-x:auto;padding:0 16px 8px;scroll-snap-type:x mandatory;scrollbar-width:none}
-.row.drift{scroll-snap-type:none}
-.row::-webkit-scrollbar{display:none}
-.row>*{flex:0 0 44%;scroll-snap-align:start}
-@media(min-width:768px){.row>*{flex:0 0 23%}}
-.tile{border-radius:20px;aspect-ratio:1/1.18;display:flex;flex-direction:column;justify-content:flex-end;padding:16px;color:var(--ink);position:relative;overflow:hidden}
-.vband{position:relative;width:100vw;max-width:none;margin:30px 0 6px calc(50% - 50vw);border-radius:0;overflow:hidden}
-.vband video{width:100%;display:block;height:clamp(220px,34vw,440px);object-fit:cover;object-position:center 35%}
-.vband .vt{padding-left:max(22px,calc(50vw - 584px))!important}
-.vband .vt{position:absolute;left:0;right:0;bottom:0;padding:22px;background:linear-gradient(transparent,rgba(15,12,22,.75))}
-.vband h2{margin:0;font-size:clamp(24px,4vw,40px)}
-.vband p{opacity:.85}
-.tile.photo{background-size:cover;background-position:center;color:#fff}
-.tile.photo span{opacity:.85}
-.tile .ic{position:absolute;top:14px;left:16px;font-size:44px}
-.tile b{font-weight:400;font-size:18px}
-.tile span{font-size:13px;opacity:.7}
-.sec.win .hd h2 b{font-weight:600;color:var(--pink)}
-.ph{width:calc(100% - 16px);margin:8px 8px 0;border-radius:16px;aspect-ratio:1/1;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.45),transparent 55%),var(--c);display:flex;align-items:center;justify-content:center}
-.ph span{font-size:54px;opacity:.55;filter:grayscale(1) brightness(3)}
-/* Logo in any colors: --a = white-letter layer, --b = colored-letter layer */
-.plogo{position:relative;display:inline-block;width:var(--w,180px);aspect-ratio:618/174;vertical-align:middle}
-.plogo i{position:absolute;inset:0;background:var(--a,#fff);-webkit-mask:url(img/logo_a.png) center/contain no-repeat;mask:url(img/logo_a.png) center/contain no-repeat}
-.plogo i+i{background:var(--b,#ff3d7f);-webkit-mask-image:url(img/logo_b.png);mask-image:url(img/logo_b.png)}
-.more{text-align:center;padding:26px 0;font-size:14px;opacity:.6}
-.band{margin-top:28px !important;background:var(--ink);color:#fff;text-align:center;padding:42px 20px;border-radius:24px;margin:0 16px}
-.band h2{color:#fff;margin-bottom:6px}
-.band p{opacity:.8}
-footer{text-align:center;font-size:13px;color:rgba(243,241,248,.6);padding:30px 16px 40px}
-@media(max-width:600px){header nav{display:none}header{padding:12px 16px 8px}header img,header .hlogo{height:42px}}
-/* 11-26 new animated logo (header, footer). Its dark backdrop blends into the page with lighten. */
-header .hlogo.hv{height:74px;width:auto;display:block}
-@media(max-width:600px){header .hlogo.hv{height:56px}}
-footer .flogo{display:block;width:220px;margin:0 auto 14px}
-footer .flogo img{width:100%;height:auto;display:block}
-.cap .pr{display:block;font-style:normal;font-size:17px;margin-top:6px;color:#77c7e3}
-.trust{display:flex;flex-wrap:wrap;gap:6px 12px;margin:12px 0 0;font-size:12px;font-weight:300;opacity:.85}
-.txt .xmas{margin:8px 0 0;font-size:13px;font-weight:300;line-height:1.4}.xmas small{opacity:.6;font-size:11px}
-.cap .hot{display:block;font-style:normal;font-size:11px;font-weight:300;opacity:.75;margin-top:2px}
-/* LED ticker */
-.led{position:relative;overflow:hidden;background:#07060b;border-top:1px solid #1d1a26;border-bottom:1px solid #1d1a26;margin:18px 0 6px;height:54px;display:flex;align-items:center}
-.led::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,transparent 55%,#07060b 60%) 0 0/4px 4px;opacity:.85}
-.led-track{display:flex;align-items:center;white-space:nowrap;width:max-content;animation:ledmove 38s linear infinite}
-.led:hover .led-track{animation-play-state:paused}
-.led .li{font-family:'Silkscreen',monospace;font-size:24px;letter-spacing:2px;color:#ffb347;text-shadow:0 0 6px #ff9d2e,0 0 14px rgba(255,140,40,.6);padding:0 18px}
-.led .li:nth-of-type(3n+2){color:#7fe3ff;text-shadow:0 0 6px #44c8ff,0 0 14px rgba(60,190,255,.6)}
-.led .li:nth-of-type(3n){color:#ff7ab8;text-shadow:0 0 6px #ff4f9a,0 0 14px rgba(255,80,150,.6)}
-.led .lb img{height:30px;width:auto;filter:brightness(0) invert(1) drop-shadow(0 0 6px #fff);display:block}
-.led .ls{color:#3b3550;font-style:normal;font-size:18px}
-@keyframes ledmove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media(max-width:600px){.led{height:44px}.led .li{font-size:18px;padding:0 12px}}
-@media(prefers-reduced-motion:reduce){.led-track{animation:none}}
-/* 11-29 형님: photo fills the whole top; logo sits on it with wide margins; coupon = one line under the logo */
-.hero{max-width:none!important;width:100%!important;margin:0!important;border-radius:0!important}
-.hero img,.hero video.bg{height:92vh;max-height:860px;min-height:560px}
-.hero header.over{position:absolute;top:0;left:0;right:0;z-index:5;max-width:none;margin:0;align-items:flex-start;padding:36px 48px 60px;background:linear-gradient(rgba(12,10,18,.62),rgba(12,10,18,.25) 60%,transparent)}
-.hero header.over .hlogo{height:60px!important;width:auto!important;min-height:0!important;max-height:none!important;object-fit:contain;display:block}
-.hero header.over nav{padding-top:14px}.hero header.over nav a{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)}
-.cline{margin-top:10px;font-size:14px;font-weight:300;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:92vw}
-.cline b{font-weight:600;color:#ffd3e2}
-@media(max-width:600px){.hero header.over{padding:22px 20px 40px}.hero header.over .hlogo{height:44px!important}.cline{font-size:12px;margin-top:8px}}
-/* 11-29 형님: burger (top-left) opens the Shop-by categories as a menu */
-.burger{width:44px;height:44px;margin:4px -8px 0 auto;border:0;background:none;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:6px;cursor:pointer;flex:0 0 auto;padding:8px}
-.burger span{display:block;width:26px;height:2px;background:#fff;border-radius:2px;box-shadow:0 1px 4px rgba(0,0,0,.45);transition:background .2s,width .2s}.burger span:nth-child(2){width:20px}
-.burger:hover span,.burger:focus-visible span{background:#77c7e3;width:26px}
-.hero header.over{justify-content:space-between}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(280px,78vw);z-index:90;background:linear-gradient(90deg,rgba(20,17,28,.06),rgba(20,17,28,.22));-webkit-backdrop-filter:blur(5px) saturate(115%);backdrop-filter:blur(5px) saturate(115%);text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 12px rgba(0,0,0,.55);box-shadow:none;border-left:1px solid rgba(255,255,255,.18);padding:18px 18px 24px;overflow-y:auto;transform:translateX(105%);transition:transform .3s ease;display:block}
-.drawer.open{transform:none}
-.dshade{position:fixed;inset:0;z-index:80;background:transparent}
-.dhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.dhead b{font-weight:300;font-size:20px}
-.dx{background:none;border:0;color:#fff;font-size:20px;cursor:pointer;padding:6px}
-.dlist a{display:block;padding:10px 6px;border-radius:12px;color:#fff;text-decoration:none;font-weight:300;font-size:18px;letter-spacing:.2px}
-.dlist a:hover{background:rgba(119,199,227,.18)}
-.dlist i{width:48px;height:48px;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.4);background:#2a2636 center/cover;flex:0 0 auto}
-.dfoot{border-top:1px solid rgba(255,255,255,.18);margin-top:12px;padding-top:12px;display:grid;gap:0}.dfoot a{color:#fff;opacity:.85;font-weight:300;font-size:16px;padding:8px 6px}
-@media(max-width:600px){.burger{margin:0 -8px 0 auto}}
-.hero header.over .hlogo.bone{width:250px!important;height:auto!important;min-height:0!important}
-@media(max-width:600px){.hero header.over .hlogo.bone{width:190px!important}}
-/* 11-29 형님 "투명한 느낌": colour glows behind the shop so the glass cards read as glass */
-#shop,#acc{position:relative;isolation:isolate}
-#shop::before,#acc::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(160deg,rgba(119,199,227,.14),rgba(122,43,214,.14) 55%,rgba(255,61,127,.10))}
-/* 11-29 형님 "커스텀 기능을 강조해": big custom band with the real AI embroidery sample */
-.cband{margin:18px 16px 8px;border-radius:26px;overflow:hidden;background:rgba(255,255,255,.06);border:1px solid rgba(119,199,227,.35)}
-.cband>img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover}
-.cband .ct{padding:18px 18px 20px}
-.cband .k{display:inline-block;font-size:12px;letter-spacing:1px;padding:5px 12px;border-radius:999px;background:rgba(119,199,227,.9);color:#10202a;font-weight:400}
-.cband h2{font-weight:300;font-size:clamp(30px,6vw,46px);line-height:1.05;margin:10px 0 8px;color:#fff}.cband h2 b{font-weight:600;color:#77c7e3}
-.cband p{font-weight:300;font-size:15px;opacity:.9;margin:0 0 14px;color:#fff}
-.cband .cacts{display:grid;gap:10px}
-@media(min-width:900px){.cband{max-width:1200px;margin:24px auto 8px;display:grid;grid-template-columns:1fr 1fr;align-items:center}.cband .ct{padding:36px}.cband .cacts{display:flex}}
-/* 11-29 형님: custom + gift buttons on every product card */
-.card .pw{position:relative;display:block}
-.card .cq{position:absolute;right:14px;bottom:10px;z-index:2;display:flex;gap:6px}
-.card .cq i{font-style:normal;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;background:rgba(21,19,28,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.35);cursor:pointer}
-.card .cq i:hover{background:rgba(119,199,227,.9)}
-</style>
-<link rel="stylesheet" href="logo-motion.css">
-<script defer src="/track.js?v=1"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#11131e">
+  <meta name="description" content="Find a look with a little more personality. Explore dog outfits and accessories, choose a breed model, compare real prices, and save your favorites.">
+  <title>Discover their next look — PajamasDog</title>
+  <link rel="icon" href="https://pajamasdog.com/favicon.ico?v=6" sizes="48x48">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="discover.css?v=1">
+  <script defer src="track.js?v=1"></script>
+  <script defer src="shop.js?v=20270101"></script>
+  <script type="module" src="discover.mjs?v=1"></script>
 </head>
 <body>
-<nav class="drawer" id="menu" aria-label="Shop by" hidden>
-  <div class="dhead"><span></span><button class="dx" id="menuX" aria-label="Close menu">✕</button></div>
-  <div class="dlist" id="dlist"></div>
-  <div class="dfoot"><a href="#shop" data-go="pajamas">Pajamas</a><a href="#acc">Accessories</a><a href="gallery.html">Gallery</a><a href="cart.html">Your bag</a><a href="sizeguide.html">Size chart</a><a href="help.html">Help &amp; returns</a><a href="partners.html">Partner program</a></div>
-</nav>
-<div class="dshade" id="dshade" hidden></div>
-<div class="hero">
-  <video class="bg" src="img/hero_winter.mp4" poster="img/hero_winter.webp" autoplay muted loop playsinline preload="auto" aria-label="French bulldog in a winter sweater by the Christmas tree"></video>
-  <div class="sparkle" id="sparkle" aria-hidden="true"></div>
-  <div class="snow" id="snow" aria-hidden="true"></div>
-  <header class="over">
-    <div class="brand"><a href="/" aria-label="PajamasDog home"><img class="hlogo bone" src="img/logo2/bone.webp?v=5" alt="PajamasDog"></a></div>
-    <button class="burger" id="burger" aria-label="Menu" aria-controls="menu" aria-expanded="false"><span></span><span></span><span></span></button>
-  </header>
-  <div class="txt">
-    <h1>Your pet's breed<br>on <b>our runway</b>.</h1>
-    <div class="upl">
-      <label class="upbtn" for="heroPhoto" aria-label="Add a photo" title="Photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8.5A2 2 0 0 1 5.5 6.5h2l1.4-2h6.2l1.4 2h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg></label>
-      <label class="upbtn vid" for="heroVideo" aria-label="Add a video" title="Video"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.8" y="6.5" width="13" height="11" rx="2.2"/><path d="M15.8 10.6l5.2-3v8.8l-5.2-3z"/></svg></label>
-      <a class="upbtn gift" href="#shop" id="heroGift" aria-label="Send a gift" title="Gift"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11.5" rx="1.8"/><path d="M2.8 9h18.4V6.6H2.8z"/><path d="M12 6.6v13.9"/><path d="M12 6.6c-1.2-2.6-4.8-3.6-5.6-1.6-.6 1.5 1.7 1.8 5.6 1.6z"/><path d="M12 6.6c1.2-2.6 4.8-3.6 5.6-1.6.6 1.5-1.7 1.8-5.6 1.6z"/></svg></a>
+  <a class="skip-link" href="#discoveryFeed">Skip to the looks</a>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z"/><path d="m20 2 .7 2.3L23 5l-2.3.7L20 8l-.7-2.3L17 5l2.3-.7L20 2Z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.6 5.6 0 0 0-7.9 0l-.9.9-.9-.9a5.6 5.6 0 0 0-7.9 7.9L12 21l8.8-8.5a5.6 5.6 0 0 0 0-7.9Z"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 7h14l1 14H4L5 7Z"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M5 13v7h14v-7"/></symbol>
+    <symbol id="i-compare" viewBox="0 0 24 24"><rect x="3" y="5" width="7" height="14" rx="2"/><rect x="14" y="5" width="7" height="14" rx="2"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-paw" viewBox="0 0 24 24"><path d="M7 14c1.6-1.8 2.5-3 5-3s3.4 1.2 5 3c2 2.3 2.5 6-1 6-1.7 0-2.7-1-4-1s-2.3 1-4 1c-3.5 0-3-3.7-1-6Z"/><ellipse cx="4.5" cy="9" rx="2" ry="3" transform="rotate(-22 4.5 9)"/><ellipse cx="9" cy="5" rx="2" ry="3"/><ellipse cx="15" cy="5" rx="2" ry="3"/><ellipse cx="19.5" cy="9" rx="2" ry="3" transform="rotate(22 19.5 9)"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="wordmark" href="discover.html" aria-label="PajamasDog discover">
+        <span class="brand-mark" aria-hidden="true"><svg><use href="#i-paw"/></svg></span>
+        <span>pajamas<span class="brand-light">dog</span><span class="brand-dot">.</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-current" href="discover.html" aria-current="page">Discover</a>
+        <button type="button" id="wardrobeNav">Saved looks <span id="savedNavCount" hidden>0</span></button>
+        <a href="#stores">Explore stores</a>
+      </nav>
+      <div class="header-actions">
+        <label class="destination-control"><svg aria-hidden="true"><use href="#i-globe"/></svg><span class="sr-only">Delivery destination</span><select id="destination" aria-label="Delivery destination"></select><svg class="select-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></label>
+        <button type="button" class="icon-button mobile-saved" id="savedMobile" aria-label="View saved looks"><svg aria-hidden="true"><use href="#i-heart"/></svg></button>
+        <a class="icon-button header-bag" href="cart.html" aria-label="Open your shopping bag"><svg aria-hidden="true"><use href="#i-bag"/></svg><span id="headerBagCount" class="count-dot" hidden>0</span></a>
+      </div>
     </div>
-    <p class="sub">Add a photo. The phone's AI finds the closest breed and shows it in our pajamas.</p>
-    <div class="cline" id="cline"><b>WELCOME10</b> · 10% off first order · Free shipping US &amp; CA</div>
-    <input type="file" accept="image/*" id="heroPhoto" hidden>
-    <input type="file" accept="video/*" id="heroVideo" hidden>
-    <a class="btn" href="#winter" style="background:var(--pink,#ff5c93);color:#fff;margin-right:8px">Shop winter coats &amp; shoes ❄️</a>
-    <a class="btn ghost" href="#fun">More AI fun ✨</a>
-    <div class="trust"><span>✓ Free shipping · US &amp; Canada</span><span>✓ Secure Stripe checkout</span><span>✓ Tracking by e-mail</span></div>
-    <p class="xmas" id="xmas" hidden>🎄 Order by <b>Dec 8</b> for Christmas delivery in the US <small>(est. 1–3 days to ship + 7–12 days)</small></p>
-    <p class="privacy fine">Free AI fashion show: your photo stays on your phone — the phone's own AI finds the closest pet, and that pet walks our runway in our real products. AI results can differ slightly from the real product.</p>
+  </header>
 
-  </div>
-</div>
+  <main class="page-shell">
+    <section class="discovery-intro" aria-labelledby="pageTitle">
+      <div class="intro-line"><div><p class="eyebrow">THE EVERYDAY DOG EDIT</p><h1 id="pageTitle">A look for every personality<span>.</span></h1></div><p class="intro-note">Pick a breed. Find your style.<br>A little more <em>them.</em></p></div>
+      <form class="style-composer" id="styleForm" role="search">
+        <div class="composer-icon" aria-hidden="true"><svg><use href="#i-spark"/></svg></div>
+        <div class="composer-field"><label for="stylePrompt">What's their style?</label><input type="search" id="stylePrompt" name="q" maxlength="300" autocomplete="off" placeholder="Cozy pink pajamas for a Maltese, under $35…" aria-describedby="styleHint"></div>
+        <button type="submit" class="composer-submit"><span>Find my style</span><svg aria-hidden="true"><use href="#i-spark"/></svg></button>
+      </form>
+      <div class="composer-under"><div class="taste-prompts" aria-label="Try a style"><span>Try a mood</span><button type="button" data-prompt="Cozy neutral pajamas">Cozy neutrals</button><button type="button" data-prompt="Pink accessories">A pop of pink</button><button type="button" data-prompt="Raincoat for rainy walks">Rainy-day walks</button><button type="button" data-prompt="Minimal neutral outfit under $35">Under $35</button></div><p id="styleHint">Style search · English + 한국어</p></div>
+    </section>
 
-<!-- 11-26 형님: LED screen that slides sideways. Brand logos join it (BRANDS) once each affiliate program approves us. -->
-<div class="led" aria-label="PajamasDog news"><div class="led-track" id="ledTrack"></div></div>
-<script>
-(() => {
-  // Official brand logos go here ONLY after that brand approves us (Awin / AvantLink creatives).
-  const BRANDS = [];   // e.g. {name:'Zee.Dog', logo:'img/brands/zeedog.svg', href:'#premium'}
-  const MSG = ['FREE SHIPPING · US AND CANADA', 'FREE AI FASHION SHOW', 'FIND YOUR BREED\u2019S SIZE', 'NEW WINTER LOOKS',
-    'GIFT IT · DIGITAL UNBOXING', 'PAJAMAS.DOG/SHOW'];
-  const items = MSG.map(t => `<span class="li">${t}</span>`).concat(BRANDS.map(b => `<a class="li lb" href="${b.href}"><img src="${b.logo}" alt="${b.name}"></a>`));
-  const row = items.join('<i class="ls">\u2726</i>') + '<i class="ls">\u2726</i>';
-  const t = document.getElementById('ledTrack'); t.innerHTML = row + row;   // two copies -> seamless loop
-})();
-</script>
-<div class="sec" id="shopby" style="padding-top:14px">
-  <div class="row shopby"><a class="sb" href="#shop" data-go="dogs"><i style="background-image:url('img/p/pajama_bichon.webp?v=2')"></i><span>Dogs</span></a><a class="sb" href="#shop" data-go="cats"><i style="background-image:url('img/p/cat_white.webp')"></i><span>Cats</span></a><a class="sb" href="#shop" data-go="luxury"><i style="background-image:url('img/p/tophat.webp')"></i><span>Luxury</span></a><a class="sb" href="#shop" data-go="trend"><i style="background-image:url('img/cj/cj-75807232.webp')"></i><span>Trending</span></a><a class="sb" href="#shop" data-go="socks"><i style="background-image:url('img/cj/cj-CA087DF3.webp')"></i><span>Shoes</span></a><a class="sb" href="#shop" data-go="bowl"><i style="background-image:url('img/p/paw_bowls.webp')"></i><span>Bowls</span></a><a class="sb" href="#shop" data-go="leash"><i style="background-image:url('img/p/leash_jack.webp')"></i><span>Leashes</span></a><a class="sb" href="#custom"><i style="background-image:url('img/p/custom_box.webp')"></i><span>Custom</span></a></div>
-</div>
+    <section class="breed-section" aria-label="Choose your breed model">
+      <div class="breed-heading"><span>Your muse</span><button type="button" class="text-button" id="allBreeds">All breeds </button></div>
+      <div class="breed-strip" id="breedStrip"></div>
+      <p class="sr-only" id="breedDescription">Breed images are inspiration models. Choosing a breed does not guarantee product fit. Use the item's size chart.</p>
+    </section>
 
-<!-- 12-20 형님: products + prices right under the hero (visitors saw only AI fun first, no prices) -->
-<div class="sec" id="winter">
-  <div class="hd"><h2>❄️ Winter coats</h2><a href="#shop" data-go="coat">See all</a></div>
-  <div class="row" data-row="coat"></div>
-</div>
-<div class="sec" id="shoes">
-  <div class="hd"><h2>👟 Shoes &amp; boots</h2><a href="#shop" data-go="socks">See all</a></div>
-  <div class="row" data-row="socks"></div>
-</div>
+    <section class="feed-section" aria-labelledby="feedTitle">
+      <div class="filter-bar">
+        <div class="filter-chips" role="group" aria-label="Filter products by category" id="categoryFilters">
+          <button type="button" class="filter-chip is-active" data-category="all" aria-pressed="true">For you</button>
+          <button type="button" class="filter-chip" data-category="pajamas" aria-pressed="false">Pajamas</button>
+          <button type="button" class="filter-chip" data-category="layers" aria-pressed="false">Cozy layers</button>
+          <button type="button" class="filter-chip" data-category="walkwear" aria-pressed="false">Walkwear</button>
+          <button type="button" class="filter-chip" data-category="accessories" aria-pressed="false">Accessories</button>
+          <button type="button" class="filter-chip" data-category="matching" aria-pressed="false">Matching</button>
+        </div>
+        <button type="button" class="save-filter" id="savedFilter" aria-pressed="false"><svg aria-hidden="true"><use href="#i-heart"/></svg>Saved <span id="savedCount">0</span></button>
+      </div>
+      <div class="feed-heading"><div><h2 id="feedTitle">Fresh finds for your best friend</h2><p id="resultSummary" role="status" aria-live="polite">Finding the good stuff…</p><p id="catalogReviewNote" class="catalog-review-note" hidden>Preview catalog · design, materials, brand, and service reviews are in progress.</p></div><label class="sort-control"><span class="sr-only">Sort products</span><select id="sortOrder"><option value="curated">Style picks</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select><svg aria-hidden="true"><use href="#i-chevron"/></svg></label></div>
+      <div id="activeSearch" class="active-search" hidden><span id="activeSearchText"></span><button type="button" id="clearSearch" aria-label="Clear style search"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <div id="shippingNotice" class="shipping-notice" hidden></div>
+      <div id="feedState" class="feed-state" role="status"><div class="loading-orbit" aria-hidden="true"></div><h3>Good looks are on their way.</h3><p>Loading the current catalog.</p></div>
+      <div class="discovery-feed" id="discoveryFeed" tabindex="-1" aria-label="Dog outfits and accessories"></div>
+      <div class="feed-bottom" id="feedBottom" hidden><div id="feedSentinel" aria-hidden="true"></div><button type="button" class="secondary-button" id="loadMore">More to love </button><p id="feedEnd" hidden>You're all caught up. A new mood can change the view.</p></div>
+    </section>
 
-<div class="cband" id="custom">
-  <img src="img/p/custom_hero.webp" alt="Corgi in a hat with the name Cola embroidered by AI" loading="lazy">
-  <div class="ct">
-    <span class="k">✨ NEW · CUSTOM NAME</span>
-    <h2>Their name,<br><b>made into it.</b></h2>
-    <p>Pick any item, type your pet's name, see it right away. After you order, our AI puts the name onto the real product — like Cola's hat — and we make it.</p>
-    <div class="cacts"><a class="btn" href="name.html">Try a name</a><a class="btn ghost" href="/?cat=custom#shop">Shop custom items</a></div>
-  </div>
-</div>
+    <section class="style-club-section" aria-labelledby="styleClubTitle"><div class="style-club-copy"><p class="eyebrow">THE PAJAMASDOG STYLE CLUB</p><h2 id="styleClubTitle">A little inspiration.<br>A very good inbox.</h2><p>New arrivals, recommended looks, and member news.<br>One thoughtful edit a week, after you confirm.</p><span>Member benefits shared when available.</span></div><form id="styleClubForm" class="style-club-form"><label for="styleClubEmail">Your email</label><div class="style-club-input"><input id="styleClubEmail" name="email" type="email" placeholder="you@example.com" autocomplete="email" required maxlength="254"><button type="submit" class="primary-button" id="styleClubJoin" disabled>Join the club </button></div><label class="club-consent"><input id="styleClubConsent" name="consent" type="checkbox" required><span>Yes, send me the weekly PajamasDog style edit and member updates by email.</span></label><input type="text" name="hp" id="styleClubHP" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="club-privacy">Confirm your email to join. Unsubscribe at any time. <a href="privacy.html">Privacy</a></p><p id="styleClubStatus" class="club-status" role="status" aria-live="polite">Email registration is being checked.</p></form></section>
 
-<div class="sec" id="fun">
-  <div class="hd"><h2>✨ AI <b style="font-weight:600;color:var(--pink)">fun</b> with your pet</h2></div>
-  <div class="row fun">
-    <a class="fun-c live vid" href="show.html" style="--c1:#ff3d7f;--c2:#7a2bd6"><video src="img/vid/show_yorkie.mp4?v=s2" poster="img/vid/show_yorkie.jpg?v=s2" autoplay muted loop playsinline preload="metadata"></video><b>AI fashion show</b><span>30 breeds on our runway</span><i>Play</i></a>
-    <a class="fun-c live pic" href="card.html" style="--c1:#b3122e;--c2:#1f5a3a;--bg:url(img/p/santa_golden.webp)"><b>Christmas card</b><span>Your pet, festive, in seconds</span><i>Play</i></a>
-    <a class="fun-c live pic" href="name.html" style="--c1:#77c7e3;--c2:#2b2a33;--bg:url(img/p/custom_print.webp)"><b>Name it</b><span>Your pet's name on a tag, collar, bowl or pajama</span><i>Play</i></a>
-  </div>
-</div>
+    <section class="stores-section" id="stores" aria-labelledby="storesTitle"><div><p class="eyebrow">MORE PLACES TO FIND YOUR STYLE</p><h2 id="storesTitle">Explore beyond the edit</h2><p>Browse real retailers. Each store confirms its own products, prices, and delivery to your region.</p></div><div class="store-links" id="storeLinks"></div><p class="store-disclosure">Retailer searches are separate from your PajamasDog bag. Some links may earn us a commission.</p></section>
+  </main>
 
-<div class="sec" id="looks">
-  <div class="hd"><h2>Cozy looks</h2><a href="gallery.html">Gallery</a></div>
-  <div class="row"><a class="tile photo" href="gallery.html" style="background-image:url(img/p/pajama_bichon.webp?v=2)"></a><a class="tile photo" href="gallery.html" style="background-image:url(img/p/pug_blanket.webp)"></a><a class="tile photo" href="gallery.html" style="background-image:url(img/p/santa_golden.webp)"></a><a class="tile photo" href="gallery.html" style="background-image:url(img/p/puffer_pom.webp)"></a><a class="tile photo" href="gallery.html" style="background-image:url(img/p/cavalier_blanket.webp)"></a><a class="tile photo" href="gallery.html" style="background-image:url(img/p/plaid_pug.webp)"></a><a class="tile photo" href="gallery.html" style="background-image:url(img/p/scarf_poodle.webp)"></a><a class="tile photo" href="gallery.html" style="background-image:url(img/p/pug_sweater.webp)"></a><a class="tile photo" href="gallery.html" style="background-image:url(img/p/puffer_four.webp)"></a><a class="tile photo" href="gallery.html" style="background-image:url(img/p/pom_sweater.webp)"></a></div>
-</div>
+  <footer class="site-footer"><a class="footer-brand" href="discover.html">pajamasdog.</a><p>For the little personalities in our lives.</p><nav aria-label="Help and policies"><a href="sizeguide.html">Size guide</a><a href="returns.html">Delivery &amp; returns</a><a href="help.html">Help</a><a href="partners.html">Become a creator partner</a><a href="privacy.html">Privacy</a></nav><small>© <span id="year"></span> PajamasDog</small></footer>
 
-<div class="vband"><video src="img/poms.mp4" poster="img/poms.jpg" autoplay muted loop playsinline></video><div class="vt"><h2>Wrap them in warmth</h2><p>The cozy pajama season is here.</p></div></div>
+  <aside class="compare-tray" id="compareTray" aria-label="Product comparison" hidden><div class="compare-thumbnails" id="compareThumbs"></div><div class="compare-tray-label"><strong id="compareCount">Your shortlist</strong><span>Compare price &amp; delivery</span></div><button type="button" class="primary-button" id="openCompare">Compare <svg aria-hidden="true"><use href="#i-compare"/></svg></button><button type="button" class="icon-button" id="clearCompare" aria-label="Clear comparison"><svg aria-hidden="true"><use href="#i-close"/></svg></button></aside>
 
-<div class="sec" id="acc">
-  <div class="hd"><h2>Shoes, bowls &amp; more</h2><a href="#shop" data-go="acc">See all</a></div>
-  <div class="row" data-row="acc"></div>
-</div>
+  <dialog class="breed-dialog" id="breedDialog" aria-labelledby="breedDialogTitle"><div class="dialog-top"><div><p class="eyebrow">NO PHOTO UPLOAD NEEDED</p><h2 id="breedDialogTitle">Who's your muse?</h2></div><button type="button" class="icon-button" data-close-dialog aria-label="Close breed chooser"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div><p class="dialog-subtitle">Choose a breed model to build your look around.</p><label class="breed-search"><span class="sr-only">Search breeds in English or Korean</span><input type="search" id="breedSearch" placeholder="Find a breed · 견종 검색" autocomplete="off"></label><div class="breed-grid" id="breedGrid"></div><p class="fine-print">Inspiration imagery. Product sizing depends on your dog's measurements.</p></dialog>
 
-<section id="shop">
-  <h2>All products</h2>
-  <div class="chips" id="chips">
-    <button class="chip on" data-k="all">All</button>
-    <button class="chip" data-k="pajamas">Pajamas</button>
-    <button class="chip" data-k="dogs">Dogs</button>
-    <button class="chip" data-k="acc">Accessories</button>
-    <button class="chip" data-k="hat">Hats</button>
-    <button class="chip" data-k="tie">Bow ties</button>
-    <button class="chip" data-k="harness">Harness &amp; leash</button>
-    <button class="chip" data-k="bowl">Bowls</button>
-    <button class="chip" data-k="coat">Coats</button>
-    <button class="chip" data-k="sweater">Sweaters</button>
-    <button class="chip" data-k="dress">Dresses</button>
-    <button class="chip" data-k="costume">Costumes</button>
-    <button class="chip" data-k="socks">👟 Shoes</button>
-    <button class="chip" data-k="carrier">Carriers</button>
-    <button class="chip" data-k="cats">Cats</button>
-    <button class="chip" data-k="luxury">Luxury</button>
-    <button class="chip" data-k="trend">Trending</button>
-    <button class="chip" data-k="leash">Leashes</button>
-    <button class="chip" data-k="custom">Custom</button>
-  </div>
-  <div class="grid" id="grid"></div>
-  <div id="more" class="more">Loading more…</div>
-</section>
+  <dialog class="product-dialog" id="productDialog" aria-labelledby="productTitle"><button type="button" class="icon-button dialog-close" data-close-dialog aria-label="Close product details"><svg aria-hidden="true"><use href="#i-close"/></svg></button><div id="productDetail"></div></dialog>
 
+  <dialog class="comparison-dialog" id="comparisonDialog" aria-labelledby="comparisonTitle"><div class="dialog-top"><div><p class="eyebrow">THE SHORTLIST</p><h2 id="comparisonTitle">Find your favorite fit.</h2></div><button type="button" class="icon-button" data-close-dialog aria-label="Close product comparison"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div><p class="dialog-subtitle">Compare selected options in USD. Each retailer has its own checkout.</p><div class="comparison-grid" id="comparisonGrid"></div></dialog>
 
-
-
-<footer><a href="/" class="flogo" aria-label="PajamasDog home"><img src="img/logo2/bone.webp?v=5" alt="" aria-hidden="true"></a>🐾 Pet creators: <a href="partners.html" style="text-decoration:underline">earn 15% as a PajamasDog partner</a><br><br>Sold and shipped by PajamasDog. <a href="returns.html" style="text-decoration:underline">Shipping &amp; Returns</a> · <a href="privacy.html" style="text-decoration:underline">Privacy</a><br><br>© 2026 PajamasDog<br><small style="opacity:.6">As an Amazon Associate we earn from qualifying purchases. Some links to partner shops are affiliate links.</small></footer>
-
-<script src="shop.js?v=22"></script>
-<script src="welcome.js?v=2"></script>
-<script>
-// ---- Product source -------------------------------------------------------
-// getProducts(cat, page) returns one page of products.
-// Now: reads products/feed.json. Later: the same function calls the partner
-// product API (page number + page size), so the page never needs to change.
-// ---- Infinite scroll --------------------------------------------------------
-const grid = document.getElementById('grid'), more = document.getElementById('more');
-let cat='all', page=0, busy=false, done=false, run=0;
-const card = p => `<a class="card" href="product.html?id=${encodeURIComponent(p.id)}"><span class="pw">${p.src==='pd' ? `<span class="cq"><i data-to="name.html?id=${encodeURIComponent(p.id)}" title="Custom name" aria-label="Add your pet's name">✏️</i><i data-to="product.html?id=${encodeURIComponent(p.id)}&gift=1" title="Send as a gift" aria-label="Send as a gift">🎁</i></span>` : ''}<span class="tag">${p.src==='pd' ? '<img class="plg" src="img/logo2/tab3.png?v=9" alt="PajamasDog">' : shopBadge(p.src||"sample", p.id, p.badge)}</span>${p.img?`<img src="${p.img}" alt="${p.name}" loading="lazy">`:`<div class="ph" style="--c:${p.color||'#f3c6d6'}"><span>🐾</span></div>`}</span><div class="cap"><b>${p.name}</b><span>${p.note||''}</span>${p.price?`<em class="pr">$${p.price.toFixed(2)}</em>`:''}${p.pop>=100?`<i class="hot">🔥 In ${p.pop.toLocaleString('en-US')} shops</i>`:''}</div></a>`;
-async function loadNext(){
-  if(busy||done) return; busy=true; const my=run;
-  more.textContent='Loading more…';
-  const items = await getProducts(cat, page);
-  if(my!==run){ busy=false; return; }           // category changed while loading
-  grid.insertAdjacentHTML('beforeend', items.map(card).join(''));
-  page++; busy=false;
-  if(items.length < PAGE_SIZE){ done=true; more.textContent = grid.children.length ? 'More coming soon' : 'Coming soon'; }
-  else if(more.getBoundingClientRect().top < innerHeight+600) loadNext(); // screen not full yet
-}
-new IntersectionObserver(e => { if(e[0].isIntersecting) loadNext(); }, {rootMargin:'600px'}).observe(more);
-// 11-26: a fast flick to the very bottom could leave "Loading more…" stuck (observer never re-fires). Scroll check as a backup.
-addEventListener('scroll', () => { if(!done && more.getBoundingClientRect().top < innerHeight + 600) loadNext(); }, {passive:true});
-document.getElementById('chips').addEventListener('click', e => {
-  const b = e.target.closest('.chip'); if(!b) return;
-  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c===b));
-  cat=b.dataset.k; page=0; done=false; busy=false; run++; grid.innerHTML=''; loadNext();
-});
-loadNext();
-
-// ---- Home rows -------------------------------------------------------------
-const tile = (bg, ic, t, sub, url) => /^img\//.test(ic) ? `<a class="tile photo" style="background-image:linear-gradient(transparent 45%,rgba(15,12,22,.85)),url(${ic})" ${url?`href="${url}" target="_blank" rel="noopener"`:''}><b>${t}</b><span>${sub}</span></a>` : `<a class="tile" style="background:${bg}" ${url?`href="${url}" target="_blank" rel="noopener"`:''}><span class="ic">${ic}</span><b>${t}</b><span>${sub}</span></a>`;
-async function fillRows(){
-  for(const row of document.querySelectorAll('[data-row]')){
-    const items = (await getProducts(row.dataset.row, 0)).slice(0,12);
-    row.innerHTML = items.length ? items.map(card).join('') : tile('','img/p/food_circle.webp','Coming soon','Picked for winter');
-  }
-}
-fillRows();
-
-// ---- Hero try-on: pick a photo here, carry it to the try-on page ----
-// Video: grab a clear frame (about 1 s in) and use it like a photo.
-document.getElementById('heroVideo')?.addEventListener('change', e => {
-  const f = e.target.files[0]; if(!f) return;
-  const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = URL.createObjectURL(f);
-  v.addEventListener('loadedmetadata', () => { v.currentTime = Math.min(1, (v.duration || 2) / 2); }, {once:true});
-  v.addEventListener('seeked', () => {
-    const k = Math.min(1, 1400 / Math.max(v.videoWidth, v.videoHeight));
-    const c = document.createElement('canvas'); c.width = v.videoWidth*k; c.height = v.videoHeight*k;
-    c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
-    try { sessionStorage.setItem('pd:photo', c.toDataURL('image/jpeg', .86)); } catch(err){}
-    location.href = 'show.html?from=home';
-  }, {once:true});
-});
-document.getElementById('heroPhoto')?.addEventListener('change', e => {
-  const f = e.target.files[0]; if(!f) return;
-  const img = new Image();
-  img.onload = () => {
-    const k = Math.min(1, 1400 / Math.max(img.width, img.height));
-    const c = document.createElement('canvas'); c.width = img.width*k; c.height = img.height*k;
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    try { sessionStorage.setItem('pd:photo', c.toDataURL('image/jpeg', .86)); } catch(err){}
-    location.href = 'show.html?from=home';
-  };
-  img.src = URL.createObjectURL(f);
-});
-
-// ---- Hero: gentle snowfall (near flakes bigger/faster, far flakes small/blurred) ----
-(function(){
-  const box = document.getElementById('snow'); if(!box) return;
-  const n = innerWidth < 600 ? 45 : 90, out = [];
-  for(let i=0;i<n;i++){
-    const near = Math.random() < .25, sz = near ? 5+Math.random()*4 : 2+Math.random()*3;
-    out.push(`<i style="left:${(Math.random()*100).toFixed(1)}%;width:${sz.toFixed(1)}px;height:${sz.toFixed(1)}px;--o:${(near?.9:.45+Math.random()*.35).toFixed(2)};--b:${near?0:1}px;--x:${(Math.random()*40-20).toFixed(0)}px;--d:${(near?6+Math.random()*4:10+Math.random()*8).toFixed(1)}s;--w:${(-Math.random()*18).toFixed(1)}s"></i>`);
-  }
-  box.innerHTML = out.join('');
-})();
-
-// ---- Hero: twinkling tree lights (kept off the dog's face in the middle) ----
-(function(){
-  const box = document.getElementById('sparkle'); if(!box) return;
-  const n = innerWidth < 600 ? 26 : 44, out = [];
-  for(let i=0;i<n;i++){
-    let x, y; do { x = Math.random()*100; y = Math.random()*70; } while (x>32 && x<68 && y>12 && y<62);
-    const star = Math.random() < .18, sz = star ? 18+Math.random()*16 : 10+Math.random()*34;
-    out.push(`<i class="${star?'star':''}" style="left:${x}%;top:${y}%;width:${sz}px;height:${sz}px;--d:${(2.2+Math.random()*3).toFixed(2)}s;--w:${(-Math.random()*5).toFixed(2)}s;--o:${(.45+Math.random()*.5).toFixed(2)}"></i>`);
-  }
-  box.innerHTML = out.join('');
-})();
-// 11-28 형님: photo category cards under "AI fun" (our own products only; the picture = a top item of that category)
-(async () => {
-  const CATS = [['pajamas','Pajamas'],['coat','Coats & jackets'],['sweater','Sweaters'],['dress','Dresses'],['costume','Costumes'],
-                ['socks','Shoes'],['hat','Hats'],['harness','Harness & leash'],['carrier','Carriers'],['cats','For cats'],['bowl','Bowls']];
-  // hand-picked cover photo per category (real pet wearing it, no infographics); falls back to the most popular item
-  const PIC = {pajamas:'cj-21179136', coat:'cj-66403584', sweater:'cj-49382400', dress:'cj-97129216', costume:'cj-61628400', socks:'cj-CA087DF3',
-               hat:'cj-E644C3E2', harness:'cj-33835264', carrier:'cj-51625100', cats:'pd-23', bowl:'cj-99130113'};
-  const box = document.getElementById('catCards'); if (!box) return;
-  const all = (await (await fetch('products/feed.json')).json()).filter(p => p.src === 'pd' && p.img);
-  const has = (p, k) => k === 'cats' ? p.pet === 'cat' : (p.cat === k || (p.tags || []).includes(k));
-  // 11-28 형님: this row shows the whole app — AI play first, then every shop category, then gallery / partners / help
-  const APP = (href, img, label, sub) => `<a class="catc app" href="${href}" style="background-image:url('${img}')"><b>${label}<small>${sub}</small></b></a>`;
-  const head = APP('show.html', 'img/vid/show_yorkie.jpg?v=s2', 'AI Fashion Show', 'Free · 30 breeds')
-             + APP('card.html', 'img/p/santa_golden.webp', 'Christmas Card', 'Your pet, festive');
-  const tail = APP('gallery.html', 'img/p/puffer_four.webp', 'Gallery', 'Cozy looks')
-             + APP('partners.html', 'img/p/corgis.webp', 'Partner program', 'Earn 15%')
-             + APP('help.html', 'img/p/lying_dog.webp', 'Help & returns', 'Orders · shipping');
-  box.innerHTML = head + CATS.map(([k, label]) => {
-    const list = all.filter(p => has(p, k)); if (list.length < 3) return '';
-    const pic = (list.find(p => p.id === PIC[k]) || list.sort((a, b) => (b.pop || 0) - (a.pop || 0))[0]).img;
-    return `<a class="catc" href="#shop" data-go="${k}" style="background-image:url('${pic}')"><b>${label}<small>${list.length} items</small></b></a>`;
-  }).join('') + tail;
-})();
-// 11-28: e-mail links like /?cat=coat#shop open the shop already filtered
-{ const k = ({glove:'socks',shoes:'socks',boots:'socks'})[new URLSearchParams(location.search).get('cat')] || new URLSearchParams(location.search).get('cat');
-  if (k) addEventListener('load', () => setTimeout(() => { const c = document.querySelector(`.chip[data-k="${CSS.escape(k)}"]`); if (c) { c.click(); document.getElementById('shop')?.scrollIntoView(); } }, 300)); }
-document.addEventListener('click', e => { const t = e.target.closest('[data-to]'); if (t) { e.preventDefault(); e.stopPropagation(); location.href = t.dataset.to; return; }
-  const a = e.target.closest('[data-go]'); if (a) document.querySelector(`.chip[data-k="${a.dataset.go}"]`)?.click();
-  const c = e.target.closest('.chip'); if (c) setTimeout(() => c.scrollIntoView({inline: 'center', block: 'nearest', behavior: 'smooth'}), 50); });
-// 11-28 형님: every card row keeps sliding slowly to the left on its own, one endless line (no mouse needed).
-// The row's cards are repeated once so the loop has no gap. Touch / hover pauses it; it carries on 3 s later.
-(() => {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const SPEED = 28;                                   // px per second — slow
-  const rows = [...document.querySelectorAll('.row')];
-  const hold = new WeakMap(), pos = new WeakMap();
-  rows.forEach(r => { r.classList.add('drift');
-    const stop = () => hold.set(r, Date.now() + 3000);
-    ['pointerdown', 'touchstart', 'wheel', 'mouseenter'].forEach(ev => r.addEventListener(ev, stop, { passive: true }));
-    r.addEventListener('mousemove', stop, { passive: true }); });
-  const fill = r => {                                 // (re)add copies after the row's own cards load or change
-    const own = [...r.children].filter(k => !k.dataset.loop);
-    if (!own.length) return;
-    const unit = () => { const c = r.querySelector('[data-loop]'); return c ? c.offsetLeft - own[0].offsetLeft : 0; };
-    let n = 0;
-    while ((!r.querySelector('[data-loop]') || r.scrollWidth < unit() + r.clientWidth + 40) && n++ < 8)
-      own.forEach(k => { const c = k.cloneNode(true); c.dataset.loop = 1; c.setAttribute('aria-hidden', 'true'); c.tabIndex = -1;
-        c.querySelectorAll('a,button').forEach(x => x.tabIndex = -1); r.appendChild(c); });
-    if (n) r.querySelectorAll('[data-loop] video').forEach(v => { v.muted = true; v.play?.().catch(() => {}); });
-    r._unit = unit();
-  };
-  let last = performance.now();
-  const step = now => { const dt = Math.min(.1, (now - last) / 1000); last = now;
-    for (const r of rows) {
-      fill(r);
-      const half = r._unit || 0; if (half <= 0) continue;
-      if ((hold.get(r) || 0) > Date.now()) { pos.set(r, r.scrollLeft); continue; }
-      const b = r.getBoundingClientRect(); if (b.bottom < 0 || b.top > innerHeight) continue;
-      let x = (pos.has(r) ? pos.get(r) : r.scrollLeft) + SPEED * dt;
-      if (x >= half) x -= half;                       // the copy is identical, so the jump is invisible
-      pos.set(r, x); r.scrollLeft = x;
-    }
-    requestAnimationFrame(step); };
-  requestAnimationFrame(step);
-})();
-// 11-26 형님: All-products grid — rows sway as the page scrolls (one row left, the next right).
-(() => {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  let ticking = false;
-  const tick = () => { ticking = false;
-    // 11-26 형님: All-products grid — rows sway, one row left, the next right (max ~30px).
-    const g = document.getElementById('grid');
-    if (g) { const kids = g.children, cols = getComputedStyle(g).gridTemplateColumns.split(' ').length || 2;
-      for (let i = 0; i < kids.length; i++) { const k = kids[i], b = k.getBoundingClientRect();
-        if (b.bottom < -50 || b.top > innerHeight + 50) continue;
-        const dir = Math.floor(i / cols) % 2 ? 1 : -1, p = (b.top + b.height / 2) / innerHeight - .5;
-        k.style.transform = `translateX(${(dir * p * Math.min(60, innerWidth * .06)).toFixed(1)}px)`; } }
-  };
-  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(tick); } }, { passive: true });
-})();
-</script>
-<script>
-// 11-29 형님: as the Shop-by boxes drift left, the one passing the middle pops up bigger (hover does it by hand)
-(() => {
-  const row = document.querySelector('.row.shopby'); if (!row) return; let cur = null;
-  const tick = () => {
-    const mid = innerWidth / 2; let best = null, bd = 1e9;
-    for (const a of row.querySelectorAll('.sb')) { const b = a.getBoundingClientRect(); const dx = Math.abs(b.left + b.width / 2 - mid); if (dx < bd) { bd = dx; best = a; } }
-    if (bd > 70) best = null;
-    if (best !== cur) { cur?.classList.remove('on'); best?.classList.add('on'); cur = best; }
-    requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
-})();
-</script>
-<script>
-// 11-29 형님: burger menu (top-right) = the same Shop-by list + the old text menu
-(() => {
-  const m = document.getElementById('menu'), sh = document.getElementById('dshade'), b = document.getElementById('burger'); if (!m || !b) return;
-  document.getElementById('dlist').innerHTML = [...document.querySelectorAll('.row.shopby > .sb')].map(a =>
-    `<a href="${a.getAttribute('href')}"${a.dataset.go ? ` data-go="${a.dataset.go}"` : ''}>${a.querySelector('span').textContent}</a>`).join('');
-  const open = on => { if (on) { m.hidden = sh.hidden = false; requestAnimationFrame(() => m.classList.add('open')); } else { m.classList.remove('open'); sh.hidden = true; setTimeout(() => m.hidden = true, 300); } b.setAttribute('aria-expanded', on); };
-  b.onclick = () => open(true); sh.onclick = () => open(false); document.getElementById('menuX').onclick = () => open(false);
-  m.addEventListener('click', e => { if (e.target.closest('a')) open(false); });
-  addEventListener('keydown', e => { if (e.key === 'Escape') open(false); });
-})();
-</script>
-<script>
-// 11-29 형님: gift icon next to video — every item can be sent as a gift (digital unboxing). Shows how, then the shop.
-document.getElementById('heroGift')?.addEventListener('click', e => {
-  e.preventDefault(); document.querySelector('.chip[data-k="all"]')?.click();
-  const shop = document.getElementById('shop'); let t = document.getElementById('giftHint');
-  if (!t) { t = document.createElement('div'); t.id = 'giftHint';
-    t.style.cssText = 'margin:0 0 14px;padding:12px 16px;border-radius:16px;background:rgba(119,199,227,.16);border:1px solid rgba(119,199,227,.5);font-weight:300;font-size:15px';
-    t.innerHTML = '🎁 Pick any item, then tap <b style="font-weight:400">Send it as a gift</b> — they open it online, like unwrapping a box.';
-    shop.querySelector('h2')?.after(t); }
-  shop.scrollIntoView({behavior: 'smooth'});
-});
-</script>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <noscript><div class="no-script">Turn on JavaScript to filter looks and choose product options. You can still visit the <a href="index.html">original shop</a> or read the <a href="sizeguide.html">size guide</a>.</div></noscript>
 </body>
 </html>

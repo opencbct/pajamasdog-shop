@@ -2,3 +2,7 @@
 admin/
 research/
 tools/out/
+node_modules/
+build/
+__pycache__/
+*.pyc

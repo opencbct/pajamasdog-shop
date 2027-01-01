@@ -59,11 +59,13 @@ const ship = s => s.collected_information?.shipping_details || s.shipping_detail
 
 export async function lineItems(id) {
   const li = await stripe(`checkout/sessions/${id}/line_items?limit=50`);
-  return (li.data || []).map(x => ({ name: x.description, qty: x.quantity }));
+  if (!Array.isArray(li.data)) throw new Error('Stripe line item lookup failed');
+  return li.data.map(x => ({ name: x.description, qty: x.quantity }));
 }
 
 // ---- new paid order ----
-export async function orderMails(session, cj) {
+export async function orderMails(session, cj, { printify = null, sent = {}, checkpoint = async () => {} } = {}) {
+  if (sent.owner && (sent.buyer || !session.customer_details?.email)) return;
   const items = await lineItems(session.id);
   const sh = ship(session), a = sh.address || {};
   const code = orderCode(session.id);
@@ -73,29 +75,36 @@ export async function orderMails(session, cj) {
   const cjOk = cj?.result === true || cj?.code === 200;
   const pi = typeof session.payment_intent === 'string' ? session.payment_intent : session.payment_intent?.id;
   const live = session.id.startsWith('cs_live_');
+  const pfNote = printify?.id ? `Printify 주문 생성됨 ${esc(printify.id)} — Printify에서 제작 승인·진행 상태를 확인하세요.` : '';
+  const supplierNote = (cj ? (cjOk ? `CJ 주문 생성됨 ${esc(cjNo)} ${cjCost ? '· 원가 ' + cjCost : ''}<br><b>승인 버튼을 눌러야 CJ가 발송해요.</b>` : '<b style="color:#c00">CJ 주문 상태 확인 필요</b>') : '') + (pfNote ? `<br>${pfNote}` : '');
 
   // 형님 (Korean, short): what was bought, CJ order, what to do.
   const oHtml = shell(`🐾 새 주문 ${money(session.amount_total)}`, rows(items)
     + p(`배송지: ${esc(a.city)}, ${esc(a.state)} ${esc(a.country)}<br>주문코드: <b>${code}</b>`)
-    + p(cjOk ? `CJ 주문 생성됨 ${esc(cjNo)} ${cjCost ? '· 원가 ' + cjCost : ''}<br><b>승인 버튼을 눌러야 CJ가 발송해요.</b>` : `<b style="color:#c00">CJ 주문 생성 실패</b> — CJ에서 직접 주문하거나 환불하세요.<br>${esc(JSON.stringify(cj).slice(0, 300))}`)
-    + (cjOk && cjNo ? btn(approveLink(session.id, cjNo), `승인하고 CJ 결제${cjCost ? ' ' + cjCost : ''}`) : btn('https://www.cjdropshipping.com/myCJ.html#/myOrders', 'CJ 열기'))
-    + p('<small>버튼 → 확인 화면 → 한 번 더 눌러야 CJ 잔액에서 결제돼요. CJ 로그인 필요 없음.</small>')
+    + p(supplierNote)
+    + (cjOk && cjNo ? btn(approveLink(session.id, cjNo), `승인하고 CJ 결제${cjCost ? ' ' + cjCost : ''}`) : '')
+    + (printify ? btn('https://printify.com/app/orders', 'Printify 주문 확인') : '')
+    + (cjOk ? p('<small>버튼 → 확인 화면 → 한 번 더 눌러야 CJ 잔액에서 결제돼요. CJ 로그인 필요 없음.</small>') : '')
     + p(`<a href="https://dashboard.stripe.com/${live ? '' : 'test/'}payments/${esc(pi)}">Stripe 결제 보기</a>`));
-  const oText = `새 주문 ${money(session.amount_total)} · ${code}\n${items.map(i => `- ${i.name} x ${i.qty}`).join('\n')}\n배송지: ${a.city}, ${a.state} ${a.country}\n${cjOk ? `CJ ${cjNo} ${cjCost} — 승인: ${approveLink(session.id, cjNo)}` : 'CJ 주문 생성 실패: ' + JSON.stringify(cj).slice(0, 300)}`;
-  await send(OWNER, `[PajamasDog] 새 주문 ${money(session.amount_total)} ${cjOk ? '— 승인 필요' : '— CJ 실패!'}`, oHtml, oText);
+  const oText = `새 주문 ${money(session.amount_total)} · ${code}\n${items.map(i => `- ${i.name} x ${i.qty}`).join('\n')}\n배송지: ${a.city}, ${a.state} ${a.country}\n${cjOk ? `CJ ${cjNo} ${cjCost} — 승인: ${approveLink(session.id, cjNo)}` : ''}\n${printify?.id ? `Printify ${printify.id} — https://printify.com/app/orders` : ''}`;
+  if (!sent.owner) {
+    await send(OWNER, `[PajamasDog] 새 주문 ${money(session.amount_total)} — ${cjOk ? 'CJ 승인 필요' : 'Printify 주문 확인'}`, oHtml, oText);
+    await checkpoint({ owner: true });
+  }
 
   // Buyer: confirmation with the cancel / problem link.
-  const to = session.customer_details?.email; if (!to) return;
+  const to = session.customer_details?.email; if (!to || sent.buyer) return;
   const first = (sh.name || session.customer_details?.name || '').trim().split(/\s+/)[0] || 'there';
   const help = `https://pajamasdog.com/help.html?e=${encodeURIComponent(to)}`;
   const bHtml = shell('Thank you — your order is in 🐾', p(`Hi ${esc(first)}, we got your order <b>#${code}</b>.`) + rows(items)
-    + p(`Total ${money(session.amount_total)} · free shipping to ${esc(a.city)}, ${esc(a.state)}.<br>It leaves our partner warehouse in 1–3 days, and we e-mail the tracking number when it ships.`)
+    + p(`Total ${money(session.amount_total)} · free shipping to ${esc(a.city)}, ${esc(a.state)}.<br>We e-mail the tracking number when your parcel ships.`)
     + (session.metadata?.gift ? p(`🎁 <b>Your gift reveal is ready.</b> Send this link to ${esc(session.metadata.gift_to || 'them')} — they tap the box to unwrap it:`) + btn(giftLink(session.id), 'Open the gift reveal') : '')
     + p('Need to cancel? You can cancel for a full refund within 12 hours, before it ships.')
     + btn(help, 'Cancel or get help')
     + picksHTML(Object.entries(session.metadata || {}).filter(([k]) => k.startsWith('item_')).map(([, v]) => v.split('|')[0]), 'receipt'), true);
   const bText = `Hi ${first}, we got your PajamasDog order #${code}.\n${items.map(i => `- ${i.name} x ${i.qty}`).join('\n')}\nTotal ${money(session.amount_total)}, free shipping.\nWe e-mail the tracking number when it ships.\n${session.metadata?.gift ? `Gift reveal link: ${giftLink(session.id)}\n` : ''}Cancel within 12 hours or get help: ${help}`;
   await send(to, `Order #${code} confirmed — PajamasDog`, bHtml, bText);
+  await checkpoint({ buyer: true });
 }
 
 // ---- cancel / problem form (POST /help) ----

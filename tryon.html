@@ -82,7 +82,7 @@ h1{font-weight:300;font-size:26px;margin:4px 0 12px}
   </div>
 </main>
 
-<script src="shop.js?v=22"></script>
+<script src="shop.js?v=20270101"></script>
 <script>
 const $ = id => document.getElementById(id);
 let photo = null, outfits = [], idx = 0, pose = 'sit', run = 0;
@@ -132,13 +132,17 @@ async function render(){
   // Swiping only shows the outfit; the AI runs (and costs) only when "Dress up" is tapped.
   if(cache[key]){ $('shot').src = cache[key].url; $('prevTag').classList.add('hide'); }
   else { $('shot').src = photoURL; $('prevTag').classList.add('hide'); }
-  $('dress').disabled = !!cache[key] || p.src === 'amazon';
-  $('dress').textContent = cache[key] ? '✓ Dressed' : p.src === 'amazon' ? 'AI try-on: PajamasDog pajamas only' : '✨ Dress up with AI';
+  $('dress').disabled = isPajamasNative() || !!cache[key] || p.src === 'amazon';
+  $('dress').textContent = isPajamasNative() ? 'AI images unavailable in this app release' : cache[key] ? '✓ Dressed' : p.src === 'amazon' ? 'AI try-on: PajamasDog pajamas only' : '✨ Dress up with AI';
   showQuota();
 }
 
 // AI pictures are paid: 30 for $2.99 (helpers in shop.js)
 function showQuota(){
+  if(isPajamasNative()){
+    $('quota').textContent = 'Try the free breed sketch in Discover. AI image purchases are not available in this app release.';
+    return;
+  }
   const left = aiLeft();
   $('quota').innerHTML = left ? `${left} AI pictures left` : `<a id="pack" style="color:var(--pink);text-decoration:underline;cursor:pointer">Get 30 AI pictures · $2.99</a>`;
   const pk = document.getElementById('pack'); if(pk) pk.onclick = buyPack;
@@ -221,3 +225,4 @@ $('stage').addEventListener('pointerup', e => {
 </script>
 </body>
 </html>
+

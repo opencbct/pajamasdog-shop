@@ -1,3 +1,12 @@
 exclude:
   - server
   - tools
+  - infra
+  - docs
+  - marketing
+  - tests
+  - node_modules
+  - build
+  - package.json
+  - package-lock.json
+
